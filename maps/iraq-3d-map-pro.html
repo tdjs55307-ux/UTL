@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#07110e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="اتحاد العاملين">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="apple-touch-icon" href="../images/icon-192.png">
+<title>مجسم العراق</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --teal:#F5A300; --bg1:#1b3a35; --bg2:#07110e; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;direction:rtl;color:#fff;
+    background:radial-gradient(ellipse at 50% 42%,var(--bg1) 0%,var(--bg2) 78%);
+    user-select:none;-webkit-user-select:none;
+  }
+  canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;z-index:0}
+
+  /* ===== أزرار الأدوات ===== */
+  #tools{position:fixed;z-index:8;top:calc(14px + env(safe-area-inset-top));left:14px;display:flex;flex-direction:column;gap:8px}
+  #map-back{
+    position:fixed;z-index:12;top:calc(14px + env(safe-area-inset-top));right:14px;
+    min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.24);border-radius:14px;
+    background:rgba(255,255,255,.94);color:#1c2b28;font:800 15px 'Tajawal','Segoe UI',Tahoma,sans-serif;
+    cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);
+  }
+  .tbtn{
+    width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.09);color:#fff;font-size:19px;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s,transform .08s;
+  }
+  .tbtn:active{transform:scale(.92)}
+  .tbtn svg{display:block;transition:transform .12s}
+  body.mapview .tbtn{background:rgba(255,255,255,.94);color:#1c2b28;border-color:rgba(0,0,0,.12);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+  /* ===== البطاقة ===== */
+  #card{display:none !important;
+    position:fixed;z-index:9;right:16px;left:16px;
+    bottom:calc(76px + env(safe-area-inset-bottom));
+    max-width:380px;margin:0 auto;
+    background:rgba(255,255,255,.97);color:#1c2b28;border-radius:20px;padding:16px 18px;
+    box-shadow:0 10px 40px rgba(0,0,0,.45);
+    transform:translateY(16px);opacity:0;pointer-events:none;
+    transition:transform .18s ease,opacity .18s ease;
+  }
+  #card.show{transform:none;opacity:1;pointer-events:auto}
+  #card h2{font-size:22px;font-weight:800;color:#b36b00;padding-left:34px}
+  #card .row{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:15px;color:#3b4f4a;flex-wrap:wrap}
+  #card .tag{background:#fff1cc;color:#8a5200;border-radius:20px;padding:2px 10px;font-size:12.5px;font-weight:700}
+  #card .acts{display:flex;gap:8px;margin-top:12px}
+  #card .acts button,#card .acts a{
+    flex:1;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:9px 10px;
+    font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    background:#F5A300;color:#111;
+  }
+  #close{
+    position:absolute;top:10px;left:12px;width:30px;height:30px;border-radius:50%;border:0;
+    background:#eef2f1;color:#556;font-size:18px;cursor:pointer;line-height:30px;
+  }
+
+  /* ===== الشرائح ===== */
+  #chips{display:none !important;
+    position:fixed;z-index:8;left:0;right:0;bottom:0;
+    padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+    background:linear-gradient(to top,rgba(7,17,14,.92),rgba(7,17,14,0));
+    transition:background .35s;
+  }
+  #chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);
+    color:#d7ebe5;font-family:inherit;font-size:13.5px;padding:7px 14px;border-radius:20px;cursor:pointer;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .12s,color .12s,border-color .12s;
+  }
+  .chip.active{background:var(--teal);border-color:var(--teal);color:#111;font-weight:700}
+  body.mapview #chips{background:linear-gradient(to top,rgba(255,255,255,.92),rgba(255,255,255,0))}
+  body.mapview .chip{background:rgba(255,255,255,.94);color:#2a3a36;border-color:rgba(0,0,0,.12)}
+  body.mapview .chip.active{background:var(--teal);color:#111;border-color:var(--teal)}
+
+  /* ===== الخريطة ===== */
+  #map{position:fixed;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none;background:#485970;direction:ltr}
+  #map.on{pointer-events:auto}
+  .maplibregl-ctrl-bottom-left{bottom:calc(10px + env(safe-area-inset-bottom))}
+  .maplibregl-ctrl-scale{font-family:'Tajawal',sans-serif;font-size:10px}
+  #attr{position:fixed;z-index:7;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:10px;color:#c9d4e2;opacity:0;pointer-events:none;transition:opacity .3s;text-shadow:0 0 4px #1d2735,0 0 4px #1d2735;direction:ltr}
+  #attr a{color:inherit;pointer-events:auto}
+  body.mapview #attr{opacity:.9}
+
+  /* أسماء المحافظات على الخريطة */
+  .plabel{
+    display:block;font:800 15px/1 'Tajawal','Segoe UI',Tahoma,sans-serif;direction:rtl;white-space:nowrap;
+    padding:2px 4px;background:none;border:0;box-shadow:none;color:#ffffff;letter-spacing:.2px;
+    text-shadow:0 0 2px #1d2735,0 0 3px #1d2735,0 0 4px #1d2735,0 0 6px #1d2735,0 0 8px #1d2735;cursor:pointer;transition:opacity .25s,color .25s;user-select:none;-webkit-user-select:none;
+  }
+  .plabel.off{opacity:0;pointer-events:none}
+  .plabel.alabel{font-size:13.5px;font-weight:700}
+  .plabel.sel{color:#ffc857;font-size:20px}
+
+  /* الثيم الأصلي للخريطة */
+  body.theme-orig #map{background:#f1ede4}
+  body.theme-orig .plabel{color:#4a3300;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff,0 0 8px #fff}
+  body.theme-orig .plabel.sel{color:#b36b00}
+  body.theme-orig #attr{color:#44504c;text-shadow:0 0 4px #fff,0 0 4px #fff}
+
+  .tbtn.off{opacity:.45}
+  .maplibregl-popup-content{font-family:'Tajawal','Segoe UI',sans-serif;direction:rtl;font-weight:700;padding:9px 14px;border-radius:12px;color:#1c2b28}
+  .maplibregl-popup-content small{display:block;font-weight:500;color:#667;margin-top:2px}
+
+  /* موقع الشعار: دبوس قطرة ماء */
+  .hq{width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#FFD21F;border:3px solid #1b1b1b;
+      box-shadow:0 6px 16px rgba(0,0,0,.45);display:grid;place-items:center;cursor:pointer}
+  .hq-in{width:38px;height:38px;border-radius:50%;background:#fff;transform:rotate(45deg);overflow:hidden;display:grid;place-items:center}
+  .hq-in img{width:100%;height:100%;object-fit:contain;display:block}
+
+  /* موقعي */
+  .me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 0 rgba(26,115,232,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(26,115,232,.55)}100%{box-shadow:0 0 0 22px rgba(26,115,232,0)}}
+
+  /* رسالة قصيرة */
+  /* ===== بطاقة الموقع + Waze ===== */
+  #wz{
+    position:fixed;z-index:10;right:14px;left:14px;bottom:calc(30px + env(safe-area-inset-bottom));
+    max-width:400px;margin:0 auto;background:rgba(255,255,255,.98);color:#1c2b28;border-radius:22px;
+    padding:16px 18px 16px;box-shadow:0 12px 44px rgba(0,0,0,.5);direction:rtl;
+    transform:translateY(20px);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease;
+  }
+  #wz.show{transform:none;opacity:1;pointer-events:auto}
+  #wz .wtop{display:flex;align-items:center;gap:12px;padding-left:34px}
+  #wz .wico{flex:none;width:44px;height:44px;border-radius:14px;background:#fff1cc;display:grid;place-items:center;font-size:23px}
+  #wz.gov .wico{background:#d9f3e6}
+  #wz h3{font-size:19px;font-weight:800;line-height:1.35;color:#1c2b28}
+  #wz .wsub{font-size:13.5px;color:#5d6f6a;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #wz .wtag{background:#d9f3e6;color:#0b6b46;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700}
+  #wz .wapx{margin-top:8px;font-size:12px;color:#8a5200;background:#fff6dc;border-radius:10px;padding:5px 10px}
+  #wz .wacts{display:flex;gap:8px;margin-top:12px}
+  #wz .wacts a,#wz .wacts button{
+    flex:1;text-align:center;text-decoration:none;border:0;border-radius:14px;padding:12px 10px;
+    font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  #wz #wzGo{background:#33CCFF;color:#06222e;box-shadow:0 4px 14px rgba(51,204,255,.45)}
+  #wz #wzGo:active{transform:scale(.97)}
+  #wz #wzCopy{flex:none;background:#eef2f1;color:#34463f;padding:12px 14px}
+  #wzX{position:absolute;top:10px;left:12px;width:30px;height:30px;border-radius:50%;border:0;background:#eef2f1;color:#556;font-size:18px;cursor:pointer;line-height:30px}
+
+  #toast{
+    position:fixed;z-index:20;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-12px);
+    background:rgba(20,30,27,.94);color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;max-width:86vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js" defer></script>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div id="map"></div>
+<button type="button" id="map-back" onclick="sessionStorage.setItem('union-fast-return','1'); location.replace('../index.html#home')">رجوع</button>
+
+<div id="tools">
+  <button class="tbtn" id="reset" aria-label="إعادة الزاوية">⟲</button>
+  <button class="tbtn" id="openMap" aria-label="خريطة الطرق">🗺</button>
+  <button class="tbtn" id="compass" aria-label="الشمال">
+    <svg id="needle" viewBox="0 0 24 24" width="24" height="24"><path d="M12 2l4.2 10H7.8z" fill="#e53935"/><path d="M12 22l-4.2-10h8.4z" fill="currentColor" opacity=".55"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>
+  </button>
+  <button class="tbtn" id="locate" aria-label="موقعي">📍</button>
+  <button class="tbtn" id="theme" aria-label="تغيير الثيم">🎨</button>
+  <button class="tbtn" id="garageBtn" aria-label="الكراجات">🚌</button>
+</div>
+
+<div id="card">
+  <button id="close" aria-label="إغلاق">×</button>
+  <h2 id="cName"></h2>
+  <div class="row"><span>مركز المحافظة:</span><b id="cCap"></b><span class="tag" id="cTag" hidden>إقليم كردستان</span></div>
+  <div class="row"><span>المساحة التقريبية:</span><b id="cArea"></b></div>
+  <div class="acts">
+    <button id="bFocus">🎯 تقريب</button>
+  </div>
+</div>
+<div id="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a></div>
+<div id="chips"></div>
+<div id="wz" role="dialog" aria-live="polite">
+  <button id="wzX" aria-label="إغلاق">×</button>
+  <div class="wtop">
+    <div class="wico" id="wzIco">📍</div>
+    <div>
+      <h3 id="wzName"></h3>
+      <div class="wsub"><span id="wzSub"></span><span class="wtag" id="wzTag" hidden>كراج حكومي</span></div>
+    </div>
+  </div>
+  <div class="wapx" id="wzApx" hidden>⚠️ الموقع تقريبي، تأكد من الدبوس داخل Waze قبل الانطلاق</div>
+  <div class="wacts">
+    <a id="wzGo" href="#" target="_blank" rel="noopener">🚗 فتح في Waze</a>
+    <button id="wzCopy" aria-label="نسخ الإحداثيات">📋</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== بيانات المجسم (مدمجة داخل الملف) ===== */
+const DATA = {"outline":[[-8.24,57.77],[-10.53,58.28],[-13.0,55.37],[-15.14,54.81],[-15.53,53.68],[-21.47,47.21],[-26.26,46.14],[-27.49,44.95],[-28.39,42.42],[-28.39,39.88],[-27.04,36.5],[-26.98,33.12],[-28.33,31.15],[-28.41,29.18],[-28.96,27.49],[-28.75,21.02],[-29.77,19.61],[-31.69,15.56],[-36.26,14.05],[-57.52,1.3],[-56.93,-2.36],[-54.49,-10.52],[-54.49,-11.09],[-55.15,-11.65],[-54.97,-13.06],[-54.56,-13.4],[-52.28,-12.96],[-51.7,-15.92],[-38.27,-18.62],[-26.54,-26.37],[-19.18,-29.67],[-8.82,-37.79],[-5.67,-40.79],[-4.24,-41.67],[12.63,-55.93],[32.64,-57.96],[34.07,-57.62],[35.92,-55.86],[36.93,-54.07],[38.44,-52.48],[41.41,-45.72],[43.51,-44.24],[44.36,-43.9],[48.94,-43.9],[51.23,-45.22],[52.94,-44.53],[54.37,-44.95],[55.52,-44.81],[56.37,-45.89],[57.05,-45.44],[56.09,-42.52],[52.0,-38.97],[51.83,-32.21],[47.98,-31.93],[47.95,-26.29],[49.93,-20.94],[47.51,-17.18],[46.29,-16.44],[45.97,-15.59],[46.3,-15.03],[45.0,-13.34],[44.94,-12.51],[43.79,-11.57],[42.65,-11.93],[41.51,-11.73],[36.18,-7.14],[32.93,-5.11],[31.78,-4.76],[30.07,-5.02],[29.5,-4.75],[29.04,-3.2],[28.26,-2.64],[28.35,-2.33],[29.89,-1.79],[29.88,-0.39],[28.86,0.74],[28.07,2.52],[26.56,2.71],[26.92,4.2],[26.35,4.52],[25.21,4.15],[23.42,6.09],[22.63,8.17],[20.83,9.47],[21.71,11.44],[22.55,12.29],[22.75,14.26],[21.78,14.77],[21.13,15.67],[21.14,16.79],[21.97,17.36],[22.63,18.74],[23.49,18.17],[24.38,18.48],[23.93,20.17],[24.28,21.86],[26.42,23.55],[26.79,25.52],[29.68,25.8],[29.85,27.21],[29.01,27.77],[29.47,28.62],[27.65,31.15],[27.72,33.97],[28.35,34.63],[29.78,34.65],[31.65,35.66],[30.35,35.47],[28.92,36.34],[25.21,35.68],[23.92,37.35],[22.35,38.53],[20.92,38.13],[20.02,38.48],[20.28,39.88],[19.7,40.73],[18.95,44.39],[17.49,44.31],[15.98,46.36],[16.41,48.89],[13.99,50.3],[13.99,50.87],[14.7,51.71],[14.59,53.4],[13.49,54.05],[12.63,55.69],[11.2,55.41],[10.34,54.49],[8.62,53.72],[8.15,52.84],[7.48,52.71],[6.83,53.12],[6.2,54.81],[6.54,55.65],[7.1,55.93],[6.86,57.06],[6.34,57.42],[4.62,57.89],[3.3,56.5],[2.05,55.97],[0.91,56.63],[-0.24,56.38],[-1.1,56.86],[-1.95,56.67],[-3.38,57.68],[-4.24,57.57],[-5.75,58.47],[-6.81,58.52]],"prov":[{"id":"duhok","ar":"دهوك","cap":"دهوك","kurd":true,"poly":[[-8.24,57.77],[-10.53,58.28],[-13.0,55.37],[-15.14,54.81],[-15.53,53.68],[-15.72,53.48],[-0.62,49.02],[3.73,56.95],[3.3,56.5],[2.05,55.97],[0.91,56.63],[-0.24,56.38],[-1.1,56.86],[-1.95,56.67],[-3.38,57.68],[-4.24,57.57],[-5.75,58.47],[-6.81,58.52]],"ext":[1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1],"area":103.0},{"id":"nineveh","ar":"نينوى","cap":"الموصل","kurd":false,"poly":[[-15.72,53.48],[-21.47,47.21],[-26.26,46.14],[-27.49,44.95],[-28.39,42.42],[-28.39,39.88],[-27.04,36.5],[-26.98,33.12],[-27.41,32.51],[-12.03,25.61],[-0.68,31.32],[2.17,37.36],[-0.62,49.02]],"ext":[1,1,1,1,1,1,1,1,0,0,0,0,0],"area":595.3},{"id":"erbil","ar":"أربيل","cap":"أربيل","kurd":true,"poly":[[16.22,46.03],[15.98,46.36],[16.41,48.89],[13.99,50.3],[13.99,50.87],[14.7,51.71],[14.59,53.4],[13.49,54.05],[12.63,55.69],[11.2,55.41],[10.34,54.49],[8.62,53.72],[8.15,52.84],[7.48,52.71],[6.83,53.12],[6.2,54.81],[6.54,55.65],[7.1,55.93],[6.86,57.06],[6.34,57.42],[4.62,57.89],[3.73,56.95],[-0.62,49.02],[2.17,37.36],[10.46,38.45]],"ext":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"area":230.8},{"id":"sulay","ar":"السليمانية","cap":"السليمانية","kurd":true,"poly":[[29.23,28.95],[27.65,31.15],[27.72,33.97],[28.35,34.63],[29.78,34.65],[31.65,35.66],[30.35,35.47],[28.92,36.34],[25.21,35.68],[23.92,37.35],[22.35,38.53],[20.92,38.13],[20.02,38.48],[20.28,39.88],[19.7,40.73],[18.95,44.39],[17.49,44.31],[16.22,46.03],[10.46,38.45],[15.64,21.98],[22.2,21.29]],"ext":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],"area":270.9},{"id":"halabja","ar":"حلبجة","cap":"حلبجة","kurd":true,"poly":[[23.93,20.17],[24.28,21.86],[26.42,23.55],[26.79,25.52],[29.68,25.8],[29.85,27.21],[29.01,27.77],[29.47,28.62],[29.23,28.95],[22.2,21.29]],"ext":[1,1,1,1,1,1,1,1,0,0],"area":14.1},{"id":"kirkuk","ar":"كركوك","cap":"كركوك","kurd":false,"poly":[[15.64,21.98],[10.46,38.45],[2.17,37.36],[-0.68,31.32],[13.39,20.93]],"ext":[0,0,0,0,0],"area":152.8},{"id":"salah","ar":"صلاح الدين","cap":"تكريت","kurd":false,"poly":[[2.93,2.5],[6.85,4.52],[13.39,20.93],[-0.68,31.32],[-12.03,25.61]],"ext":[0,0,0,0,0],"area":383.4},{"id":"diyala","ar":"ديالى","cap":"بعقوبة","kurd":false,"poly":[[26.57,2.74],[26.92,4.2],[26.35,4.52],[25.21,4.15],[23.42,6.09],[22.63,8.17],[20.83,9.47],[21.71,11.44],[22.55,12.29],[22.75,14.26],[21.78,14.77],[21.13,15.67],[21.14,16.79],[21.97,17.36],[22.63,18.74],[23.49,18.17],[24.38,18.48],[23.93,20.17],[22.2,21.29],[15.64,21.98],[13.39,20.93],[6.85,4.52],[15.71,-1.97]],"ext":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0],"area":283.2},{"id":"baghdad","ar":"بغداد","cap":"بغداد","kurd":false,"poly":[[15.71,-1.97],[6.85,4.52],[2.93,2.5],[2.93,-1.59],[7.45,-4.56],[14.89,-3.73]],"ext":[0,0,0,0,0,0],"area":72.1},{"id":"anbar","ar":"الأنبار","cap":"الرمادي","kurd":false,"poly":[[-27.41,32.51],[-28.33,31.15],[-28.41,29.18],[-28.96,27.49],[-28.75,21.02],[-29.77,19.61],[-31.69,15.56],[-36.26,14.05],[-57.52,1.3],[-56.93,-2.36],[-54.49,-10.52],[-54.49,-11.09],[-55.15,-11.65],[-54.97,-13.06],[-54.56,-13.4],[-52.28,-12.96],[-51.7,-15.92],[-38.27,-18.62],[-26.54,-26.37],[-19.18,-29.67],[-16.48,-31.79],[-1.53,-15.71],[2.93,-1.59],[2.93,2.5],[-12.03,25.61]],"ext":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0],"area":2218.0},{"id":"babil","ar":"بابل","cap":"الحلة","kurd":false,"poly":[[16.12,-10.41],[14.89,-3.73],[7.45,-4.56],[6.44,-15.47],[7.93,-16.02]],"ext":[0,0,0,0,0],"area":82.0},{"id":"karbala","ar":"كربلاء المقدسة","cap":"كربلاء","kurd":false,"poly":[[6.44,-15.47],[7.45,-4.56],[2.93,-1.59],[-1.53,-15.71]],"ext":[0,0,0,0],"area":81.9},{"id":"wasit","ar":"واسط","cap":"الكوت","kurd":false,"poly":[[36.75,-7.63],[36.18,-7.14],[32.93,-5.11],[31.78,-4.76],[30.07,-5.02],[29.5,-4.75],[29.04,-3.2],[28.26,-2.64],[28.35,-2.33],[29.89,-1.79],[29.88,-0.39],[28.86,0.74],[28.07,2.52],[26.56,2.71],[15.71,-1.97],[14.89,-3.73],[16.12,-10.41],[24.81,-18.66],[28.58,-18.09]],"ext":[1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0],"area":274.8},{"id":"najaf","ar":"النجف الأشرف","cap":"النجف","kurd":false,"poly":[[-16.48,-31.79],[-8.82,-37.79],[-5.67,-40.79],[-4.24,-41.67],[-3.96,-41.91],[16.17,-25.07],[7.93,-16.02],[6.44,-15.47],[-1.53,-15.71]],"ext":[1,1,1,1,0,0,0,0,0],"area":462.9},{"id":"qadis","ar":"الديوانية","cap":"الديوانية","kurd":false,"poly":[[24.81,-18.66],[16.12,-10.41],[7.93,-16.02],[16.17,-25.07],[18.87,-25.01]],"ext":[0,0,0,0,0],"area":132.1},{"id":"muthanna","ar":"المثنى","cap":"السماوة","kurd":false,"poly":[[-3.96,-41.91],[12.63,-55.93],[32.64,-57.96],[34.07,-57.62],[35.92,-55.86],[36.83,-54.25],[34.02,-38.95],[18.87,-25.01],[16.17,-25.07]],"ext":[1,1,1,1,1,0,0,0,0],"area":831.6},{"id":"dhiqar","ar":"ذي قار","cap":"الناصرية","kurd":false,"poly":[[38.85,-28.83],[28.58,-18.09],[24.81,-18.66],[18.87,-25.01],[34.02,-38.95]],"ext":[0,0,0,0,0],"area":208.3},{"id":"maysan","ar":"ميسان","cap":"العمارة","kurd":false,"poly":[[48.02,-26.09],[49.93,-20.94],[47.51,-17.18],[46.29,-16.44],[45.97,-15.59],[46.3,-15.03],[45.0,-13.34],[44.94,-12.51],[43.79,-11.57],[42.65,-11.93],[41.51,-11.73],[36.75,-7.63],[28.58,-18.09],[38.85,-28.83]],"ext":[1,1,1,1,1,1,1,1,1,1,1,0,0,0],"area":259.7},{"id":"basra","ar":"البصرة","cap":"البصرة","kurd":false,"poly":[[36.83,-54.25],[36.93,-54.07],[38.44,-52.48],[41.41,-45.72],[43.51,-44.24],[44.36,-43.9],[48.94,-43.9],[51.23,-45.22],[52.94,-44.53],[54.37,-44.95],[55.52,-44.81],[56.37,-45.89],[57.05,-45.44],[56.09,-42.52],[52.0,-38.97],[51.83,-32.21],[47.98,-31.93],[47.95,-26.29],[48.02,-26.09],[38.85,-28.83],[34.02,-38.95]],"ext":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],"area":306.7}]};
+
+(() => {
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W = 0, Hh = 0, DPR = 1;
+
+const H_BASE = 6.5;
+const LIFT_SEL = 6, LIFT_HOV = 2.4;
+const PALETTE = ['#FFD84A','#FFE36E','#FFCC2E','#FFEA8F','#FFD13A'];
+const TEAL = [242,140,0], HOVERC = [255,246,190];
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const mix = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
+const rgb = (c,k=1) => `rgb(${Math.min(255,Math.round(c[0]*k))},${Math.min(255,Math.round(c[1]*k))},${Math.min(255,Math.round(c[2]*k))})`;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+// مساحات المحافظات التقريبية (كم²)
+const AREA_KM2 = {
+  baghdad:4555, nineveh:37323, erbil:14872, sulay:17023, duhok:6553, halabja:889,
+  kirkuk:9679, salah:24751, diyala:17685, anbar:138501, babil:5119, karbala:5034,
+  wasit:17153, najaf:28824, qadis:8153, muthanna:51740, dhiqar:12900, maysan:16072, basra:19070
+};
+
+// إحداثيات مركز كل محافظة (مدينة المركز = النقطة السوداء على الخريطة)
+const CAP_LL = {
+  baghdad:[44.3661,33.3152], nineveh:[43.1189,36.3350], erbil:[44.0092,36.1912], sulay:[45.4329,35.5613],
+  duhok:[42.9482,36.8679], halabja:[45.9861,35.1778], kirkuk:[44.3922,35.4681], salah:[43.6783,34.6072],
+  diyala:[44.6436,33.7466], anbar:[43.3009,33.4258], babil:[44.4239,32.4637], karbala:[44.0242,32.6160],
+  wasit:[45.8183,32.5128], najaf:[44.3362,32.0000], qadis:[44.9264,31.9889], muthanna:[45.2906,31.3319],
+  dhiqar:[46.2589,31.0439], maysan:[47.1458,31.8356], basra:[47.7833,30.5156]
+};
+
+/* ===== تجهيز المحافظات ===== */
+const provs = DATA.prov.map((p,i) => {
+  let a=0,cx=0,cy=0;
+  for (let k=0;k<p.poly.length;k++){
+    const [x1,y1]=p.poly[k],[x2,y2]=p.poly[(k+1)%p.poly.length], f=x1*y2-x2*y1;
+    a+=f; cx+=(x1+x2)*f; cy+=(y1+y2)*f;
+  }
+  a/=2;
+  return {...p, cx:cx/(6*a), cy:cy/(6*a), lift:0, hov:0, sel:0, appear:0, delay:i*55, base:null};
+});
+
+function segDist(p,a,b){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;
+  const t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2,0,1);
+  return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);
+}
+function adjacent(A,B){
+  for (const v of A.poly) for (let k=0;k<B.poly.length;k++)
+    if (segDist(v,B.poly[k],B.poly[(k+1)%B.poly.length]) < .12) return true;
+  return false;
+}
+provs.forEach((p,i) => {
+  const used = new Set();
+  for (let j=0;j<i;j++) if (adjacent(p,provs[j])) used.add(provs[j].ci);
+  let c=0; while (used.has(c)) c++;
+  p.ci = c % PALETTE.length;
+  p.base = hex2rgb(PALETTE[p.ci]);
+});
+
+/* ===== الكاميرا ===== */
+const cam = { yaw:(location.hash.includes('static')?0:-0.55), yawT:0, elev:50*Math.PI/180, zoom:1, intro:true, px:0, py:0, anim:null };
+let S = 3, S0 = 3, OX = 0, OY = 0;
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; Hh = innerHeight;
+  canvas.width = W*DPR; canvas.height = Hh*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize', resize);
+
+function xf(x,y,z,cyw,syw,se,ce){
+  const xr = x*cyw - y*syw, yr = x*syw + y*cyw;
+  return [OX + xr*S, OY - (yr*se + z*ce)*S, -yr*ce + z*se];
+}
+
+/* ===== رسالة قصيرة ===== */
+const toastEl = document.getElementById('toast'); let toastT;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
+
+/* ===== التفاعل ===== */
+let hits = [];
+let selected = null, hovered = null;
+const card = document.getElementById('card');
+const chipsEl = document.getElementById('chips');
+
+function inPoly(pt, poly){
+  let c=false;
+  for (let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i],b=poly[j];
+    if ((a[1]>pt[1]) !== (b[1]>pt[1]) && pt[0] < (b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]) c=!c;
+  }
+  return c;
+}
+function pick(x,y){
+  for (let i=hits.length-1;i>=0;i--) if (inPoly([x,y],hits[i].pts)) return hits[i].prov;
+  return null;
+}
+function select(p){
+  selected = p;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', !!p && c.dataset.id === p.id));
+  if (p){
+    document.getElementById('cName').textContent = 'محافظة ' + p.ar;
+    document.getElementById('cCap').textContent = p.cap;
+    document.getElementById('cTag').hidden = !p.kurd;
+    const km = AREA_KM2[p.id];
+    document.getElementById('cArea').textContent = km ? '≈ ' + km.toLocaleString('en-US') + ' كم²' : '—';
+    const chip = chipsEl.querySelector('.chip.active');
+    if (chip) chip.scrollIntoView({inline:'center',block:'nearest',behavior:'auto'});
+  } else card.classList.remove('show');
+  updateLabels();
+}
+// اختيار محافظة + التقريب إليها
+function choose(p){
+  select(p);
+  if (!window.maplibregl || mapFailed) toast('الخريطة تحتاج اتصالاً بالإنترنت');
+  focusProv(p);
+}
+// العودة للمجسم الكامل
+function goHome(){
+  hidePlace();
+  if (mapMode) exitMap();
+  cam.intro = false; cam.yawT = 0;
+  cam.anim = {z:1, px:0, py:0, el:50*Math.PI/180};
+  select(null);
+}
+document.getElementById('close').onclick = () => select(null);
+document.getElementById('reset').onclick = goHome;
+document.getElementById('bFocus').onclick = () => { if (selected) focusProv(selected); };
+addEventListener('keydown', e => { if (e.key === 'Escape'){ selected ? select(null) : goHome(); } });
+
+[...provs].sort((a,b) => a.ar.localeCompare(b.ar,'ar')).forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'chip'; b.dataset.id = p.id; b.textContent = p.ar;
+  b.onclick = () => { p === selected ? select(null) : choose(p); };
+  chipsEl.appendChild(b);
+});
+
+const ptrs = new Map();
+let startPt = null, pinch0 = null, moved = 0, panMode = false;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  if (mapMode) return;
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, {x:e.clientX,y:e.clientY});
+  cam.intro = false; cam.anim = null;
+  if (ptrs.size === 1){ startPt = {x:e.clientX,y:e.clientY}; moved = 0; panMode = (e.button === 2 || e.shiftKey); }
+  if (ptrs.size === 2){ const [a,b]=[...ptrs.values()]; pinch0 = {d:Math.hypot(a.x-b.x,a.y-b.y)||1, z:cam.zoom}; }
+});
+canvas.addEventListener('pointermove', e => {
+  if (mapMode) return;
+  const prev = ptrs.get(e.pointerId);
+  if (!prev){
+    if (e.pointerType === 'mouse'){ hovered = pick(e.clientX,e.clientY); canvas.style.cursor = hovered ? 'pointer' : 'grab'; }
+    return;
+  }
+  const dx = e.clientX-prev.x, dy = e.clientY-prev.y;
+  if (ptrs.size === 2 && pinch0){
+    let other = prev;
+    for (const [k,v] of ptrs) if (k !== e.pointerId) other = v;
+    const mx0 = (prev.x+other.x)/2, my0 = (prev.y+other.y)/2;
+    ptrs.set(e.pointerId, {x:e.clientX,y:e.clientY});
+    const mx = (e.clientX+other.x)/2, my = (e.clientY+other.y)/2;
+    cam.px += mx-mx0; cam.py += my-my0; setO();
+    zoomAt(mx, my, pinch0.z * Math.hypot(e.clientX-other.x,e.clientY-other.y)/pinch0.d);
+    clampPan();
+    moved = 99; return;
+  }
+  ptrs.set(e.pointerId, {x:e.clientX,y:e.clientY});
+  moved += Math.abs(dx)+Math.abs(dy);
+  if (panMode){ if (moved > 6){ cam.px += dx; cam.py += dy; clampPan(); } return; }
+  if (moved > 6){
+    cam.yawT += dx*0.007;
+    cam.elev = clamp(cam.elev - dy*0.005, 9*Math.PI/180, 84*Math.PI/180);
+  }
+});
+function up(e){
+  const wasSingle = ptrs.size === 1;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch0 = null;
+  if (wasSingle && moved <= 6){
+    const p = pick(e.clientX,e.clientY);
+    if (p && p !== selected) choose(p);   // الضغط على محافظة = تقريب إليها
+    else select(null);
+  }
+}
+canvas.addEventListener('pointerup', up);
+canvas.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch0 = null; });
+canvas.addEventListener('pointerleave', () => { if (!ptrs.size) hovered = null; });
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (mapMode) return;
+  cam.anim = null;
+  zoomAt(e.clientX, e.clientY, cam.zoom*Math.exp(-e.deltaY*0.0012));
+  clampPan();
+}, {passive:false});
+
+/* ===== الرسم ===== */
+const easeOut = t => 1 - Math.pow(1-t,3);
+const T0 = performance.now() - (location.hash.includes('static') ? 10000 : 0);
+const FORCE = { duhok:[0,0], halabja:[0,0], baghdad:[0,1.3], karbala:[-2.4,-.8], babil:[2.6,-1.4] };
+const LIGHT = (() => { const l=Math.hypot(.6,.8); return [-.6/l,-.8/l]; })();
+
+/* ===== الشعار (ملف خارجي بجانب هذا الملف باسم logo.png) ===== */
+const LOGO_SRC = 'logo.png';      // اسم ملف الصورة
+const LOGO_ALPHA = 0.40;          // الشفافية (كلما قلّ الرقم زادت الشفافية)
+const LOGO_SIZE = 40;             // حجم الشعار بوحدات المجسم
+const LOGO_C = [2, 6];            // موضع مركز الشعار على الخريطة
+const LOGO = new Image();
+LOGO.src = LOGO_SRC;
+
+
+/* ===== الخريطة (OpenStreetMap عبر OpenFreeMap + MapLibre) ===== */
+const GEO = { lon0:38.79, x0:-57.52, kx:11.71, lat0:29.06, y0:-57.96, ky:14.0 };
+const MPU = 7935;
+const ZMAX3D = 3.6;
+const Z_START = 1.5, Z_FULL = 2.4, Z_EXIT = 2.0;   // تحت Z_EXIT يرجع للمجسم تلقائياً
+const m2ll = (x,y) => [GEO.lon0 + (x-GEO.x0)/GEO.kx, GEO.lat0 + (y-GEO.y0)/GEO.ky];
+const ll2m = (lon,lat) => [GEO.x0 + (lon-GEO.lon0)*GEO.kx, GEO.y0 + (lat-GEO.lat0)*GEO.ky];
+const zForS = (s,lat) => Math.log2(78271.517*Math.cos(lat*Math.PI/180)*s/MPU);
+const smooth = t => t*t*(3-2*t);
+const DEG = 180/Math.PI;
+const mapEl = document.getElementById('map');
+const openBtn = document.getElementById('openMap');
+const needle = document.getElementById('needle');
+let map = null, mapReady = false, mapMode = false, mapFailed = false, isMapView = false, canvasHidden = false;
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+let theme = 'calm', irqRings = null;           // calm = الثيم الهادئ | orig = الثيم الأصلي
+try { theme = localStorage.getItem('iraqTheme') === 'orig' ? 'orig' : 'calm'; } catch(e){}
+document.body.classList.toggle('theme-orig', theme === 'orig');
+/* ===== الدودة السوداء التي تجري على حدود العراق ===== */
+const WORM_LOOP = 1.5;      // ثواني لدورة كاملة (أقل = أسرع)
+const WORM_FRAC = 0.06;   // طول الدودة من محيط الحدود
+function makeTrack(pts, kx){
+  const n = pts.length, cum = [0];
+  for (let i=1;i<=n;i++){ const a = pts[i-1], b = pts[i%n]; cum.push(cum[i-1] + Math.hypot((b[0]-a[0])*kx, b[1]-a[1])); }
+  return {pts, cum, total:cum[n], n};
+}
+function trackAt(t, d){
+  d = ((d % t.total) + t.total) % t.total;
+  let lo = 0, hi = t.n-1;
+  while (lo < hi){ const mid = (lo+hi+1) >> 1; if (t.cum[mid] <= d) lo = mid; else hi = mid-1; }
+  const a = t.pts[lo], b = t.pts[(lo+1)%t.n], seg = (t.cum[lo+1]-t.cum[lo]) || 1, f = (d-t.cum[lo])/seg;
+  return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f];
+}
+function wormPts(t, head, len, k){
+  const out = [];
+  for (let i=0;i<=k;i++) out.push(trackAt(t, head - len + len*i/k));
+  return out;
+}
+const wormW = (f, now) => (0.8 + 1.9*f) * (1 + .22*Math.sin(now*0.014 - f*9));   // عرض متدرّج + تلوّي
+const track3 = makeTrack(DATA.outline, 1);
+let trackMap = null, lastWorm = 0;
+let flying = false, labelsBuilt = false, meMarker = null, lastNeedle = '';
+
+provs.forEach(p => { p.ll = m2ll(p.cx, p.cy); p.cll = CAP_LL[p.id] || p.ll; });
+
+function setO(){ OX = W/2 + cam.px; OY = Hh*.45 + 10*S*Math.cos(cam.elev) + cam.py; }
+function clampPan(){
+  const k = Math.max(0, cam.zoom-1);
+  cam.px = clamp(cam.px, -W*.9*k, W*.9*k);
+  cam.py = clamp(cam.py, -Hh*.9*k, Hh*.9*k);
+  setO();
+}
+function zoomAt(fx,fy,nz){
+  nz = clamp(nz, .6, ZMAX3D);
+  const r = nz/cam.zoom;
+  const nOX = fx - r*(fx-OX), nOY = fy - r*(fy-OY);
+  cam.zoom = nz; S = S0*nz;
+  cam.px = nOX - W/2;
+  cam.py = nOY - (Hh*.45 + 10*S*Math.cos(cam.elev));
+  setO();
+}
+function stepAnim(){
+  const a = cam.anim; if (!a) return;
+  cam.zoom *= Math.pow(a.z/cam.zoom, .22);
+  cam.px += (a.px-cam.px)*.22; cam.py += (a.py-cam.py)*.22;
+  cam.elev += (a.el-cam.elev)*.22;
+  if (Math.abs(Math.log(a.z/cam.zoom)) < .003 && Math.abs(a.px-cam.px) < .4 && Math.abs(a.py-cam.py) < .4 && Math.abs(a.el-cam.elev) < .003){
+    cam.zoom = a.z; cam.px = a.px; cam.py = a.py; cam.elev = a.el; cam.anim = null;
+  }
+}
+
+const WIDE = [[28,18],[60,48]];
+const IRQ_SRC = [
+  'https://cdn.jsdelivr.net/gh/mledoze/countries@master/data/irq.geo.json',
+  'https://raw.githubusercontent.com/johan/world.geo.json/master/countries/IRQ.geo.json'
+];
+function polysOf(j){
+  if (!j) return [];
+  if (j.type === 'FeatureCollection') return [].concat(...(j.features||[]).map(polysOf));
+  if (j.type === 'Feature') return polysOf(j.geometry);
+  if (j.type === 'Polygon') return [j.coordinates];
+  if (j.type === 'MultiPolygon') return j.coordinates;
+  return [];
+}
+async function fetchJSON(u){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+  try { const r = await fetch(u, {signal:ac.signal}); if (!r.ok) throw new Error('http'); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function loadIraq(){
+  for (const u of IRQ_SRC){
+    try {
+      const rings = polysOf(await fetchJSON(u)).map(pl => pl[0]).filter(r => r && r.length > 3);
+      const sane = rings.length && rings.every(r => r.every(([x,y]) => x > 37 && x < 50.5 && y > 28 && y < 38.5));
+      if (sane) return rings;
+    } catch(e){}
+  }
+  return [DATA.outline.map(q => m2ll(q[0],q[1]))];
+}
+function addMask(rings){
+  const closed = r => (r[0][0]===r[r.length-1][0] && r[0][1]===r[r.length-1][1]) ? r : r.concat([r[0]]);
+  const world = [[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]];
+  map.addSource('iraq-mask', {type:'geojson', data:{type:'Feature', geometry:{type:'Polygon', coordinates:[world, ...rings.map(closed)]}}});
+  map.addSource('iraq-line', {type:'geojson', data:{type:'Feature', geometry:{type:'MultiLineString', coordinates:rings.map(closed)}}});
+  map.addLayer({id:'iraq-mask', type:'fill', source:'iraq-mask', paint:{'fill-color':'#0a0f17'}});
+  map.addLayer({id:'iraq-glow', type:'line', source:'iraq-line', paint:{'line-color':'#F5A300','line-width':8,'line-blur':6,'line-opacity':.35}});
+  map.addSource('iraq-worm', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+  map.addLayer({id:'iraq-worm-glow', type:'line', source:'iraq-worm', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#FFD21F','line-width':['+',['*',['get','w'],2.2],4],'line-blur':5,'line-opacity':.75}});
+  map.addLayer({id:'iraq-worm', type:'line', source:'iraq-worm', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#000000','line-width':['get','w']}});
+}
+function setupSky(){
+  try { map.setSky({'sky-color':'#5fa3e6','horizon-color':'#ffe6c0','fog-color':'#b4c6c0','sky-horizon-blend':.45,'horizon-fog-blend':.5,'fog-ground-blend':.2}); } catch(e){}
+}
+
+/* أسماء المحافظات على الخريطة: تظهر حسب التقريب وبدون تداخل */
+function buildLabels(){
+  if (labelsBuilt || !map) return;
+  labelsBuilt = true;
+  provs.forEach(p => {
+    const wrap = document.createElement('div');
+    const lab = document.createElement('span');
+    lab.className = 'plabel off'; lab.textContent = p.ar;
+    lab.onclick = ev => { ev.stopPropagation(); choose(p); showPlace({name:p.cap, lat:p.cll[1], lon:p.cll[0], sub:'مركز محافظة ' + p.ar, ico:'🏙', nofocus:true}); };
+    wrap.appendChild(lab);
+    p.labWrap = wrap; p.lab = lab;
+    new maplibregl.Marker({element:wrap, anchor:'bottom', offset:[0,-4]}).setLngLat(p.cll).addTo(map);
+  });
+  updateLabels();
+}
+function updateLabels(){
+  if (!map || !labelsBuilt) return;
+  const z = map.getZoom(), placed = [];
+  const order = [...provs].sort((a,b) => ((b===selected)-(a===selected)) || (b.area-a.area));
+  for (const p of order){
+    const px = Math.sqrt(p.area)*MPU/(78271.517*Math.cos(p.cll[1]*Math.PI/180)/Math.pow(2,z));
+    let show = true;   // كل المحافظات تظهر دائماً حتى مع التبعيد
+    if (show){
+      const pt = map.project(p.cll);
+      const w = (p.ar.length*11 + 14)*(p === selected ? 1.25 : 1), h = 28;
+      const box = [pt.x-w/2, pt.y-h-4, pt.x+w/2, pt.y-4];
+      const hit = placed.some(b => !(box[2]<b[0] || box[0]>b[2] || box[3]<b[1] || box[1]>b[3]));
+      if (hit && p !== selected && z >= 7.5) show = false; else placed.push(box);   // التداخل يُمنع فقط عند التقريب
+    }
+    p.lab.classList.toggle('off', !show);
+    p.lab.classList.toggle('sel', p === selected);
+    p.labWrap.style.zIndex = p === selected ? 5 : 1;
+  }
+}
+
+/* ===== المرائب والكراجات (من بيانات OpenStreetMap) ===== */
+// تقدر تضيف كراجاتك بنفسك هنا بصيغة: {n:'كراج العلاوي', lat:33.xxxx, lon:44.xxxx}
+// mot:1 = تابع لوزارة النقل (الشركة العامة لإدارة النقل الخاص): يظهر بأيقونة مميزة أكبر ومتوهجة. أضف mot:1 لأي كراج آخر تابع لها
+// الكراجات الحكومية (تظهر دائماً حتى لو فشل تحميل OSM). approx:1 = إحداثيات تقريبية عدّلها حسب حاجتك
+const EXTRA_GARAGES = [
+  {n:'كراج العلاوي',        lat:33.32458, lon:44.38448, gov:1},
+  {n:'كراج النهضة',         lat:33.3430,  lon:44.4290,  gov:1, mot:1, approx:1},
+  {n:'كراج الأعظمية',       lat:33.3790,  lon:44.3640,  gov:1, approx:1},
+  {n:'كراج مدينة الصدر',    lat:33.3890,  lon:44.4650,  gov:1, approx:1},
+  {n:'كراج الشعلة',         lat:33.3870,  lon:44.3180,  gov:1, approx:1},
+  {n:'كراج السيدية',        lat:33.2380,  lon:44.3280,  gov:1, approx:1},
+  {n:'كراج البياع',         lat:33.2670,  lon:44.3030,  gov:1, mot:1, approx:1}
+];
+// كراج لكل محافظة (مركز المحافظة) — الإحداثيات تقريبية؛ عدّل أي سطر بإحداثيات الكراج الفعلي
+provs.filter(p => p.id !== 'baghdad').forEach(p => EXTRA_GARAGES.push({n:'كراج ' + p.cap, lat:p.cll[1], lon:p.cll[0], gov:1, approx:1}));
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const GQ = '[out:json][timeout:90];area["ISO3166-1"="IQ"]->.a;(' +
+  'nwr["amenity"="bus_station"](area.a);' +
+  'nwr["public_transport"="station"]["bus"="yes"](area.a);' +
+  'nwr["highway"="bus_station"](area.a);' +
+  'nwr["name"~"كراج|گراج|مرآب|مرأب|مرائب|موقف الباصات|محطة نقل|محطة الباصات|محطة الركاب"]["amenity"!~"car_repair|fuel|car_wash"]["shop"!~"."]["craft"!~"."]["highway"!~"."]["name"!~"تصليح|صيانة|ميكانيك|غسيل|غسل|إطارات|اطارات|زيت|تبديل|سمكرة|بيع|معرض"](area.a);' +
+  'nwr["name:en"~"Bus Station|Bus Terminal|Coach Station|Garage",i]["amenity"!~"car_repair|fuel|car_wash"]["shop"!~"."]["craft"!~"."](area.a);' +
+  ');out center tags;';
+let garageFeatures = null, garageLoading = false, garageOn = true;
+try { garageOn = localStorage.getItem('iraqGarages') !== 'off'; } catch(e){}
+document.getElementById('garageBtn').classList.toggle('off', !garageOn);
+
+function provOf(lon,lat){
+  const pt = ll2m(lon,lat);
+  const p = provs.find(q => inPoly(pt, q.poly));
+  return p ? p.ar : '';
+}
+function buildGarages(list){                    // list: [[lon,lat,name], ...] من OSM + الكراجات الحكومية
+  const seen = new Set(), feats = [];
+  for (const g of EXTRA_GARAGES){               // الحكومية أولاً
+    feats.push({type:'Feature', properties:{label:g.n, prov:provOf(g.lon,g.lat), gov:1, mot:g.mot ? 1 : 0, approx:g.approx ? 1 : 0}, geometry:{type:'Point', coordinates:[g.lon,g.lat]}});
+  }
+  for (const [lon,lat,name] of list){
+    if (EXTRA_GARAGES.some(g => Math.abs(g.lat-lat) < .0025 && Math.abs(g.lon-lon) < .0025)) continue;   // تجنّب التكرار
+    const key = name + '|' + Math.round(lat*800) + ',' + Math.round(lon*800);
+    if (seen.has(key)) continue; seen.add(key);
+    feats.push({type:'Feature', properties:{label:name || 'كراج', prov:provOf(lon,lat), gov:0, mot:0, approx:0}, geometry:{type:'Point', coordinates:[lon,lat]}});
+  }
+  return feats;
+}
+async function loadGarages(){
+  try {
+    const c = JSON.parse(localStorage.getItem('iraqGaragesData2') || 'null');
+    if (c && Date.now() - c.t < 7*864e5 && c.l && c.l.length) return c.l;
+  } catch(e){}
+  for (const u of OVERPASS){
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 45000);
+    try {
+      const r = await fetch(u + '?data=' + encodeURIComponent(GQ), {signal:ac.signal});
+      if (!r.ok) continue;
+      const j = await r.json(), l = [];
+      for (const e of (j.elements || [])){
+        const lat = e.lat != null ? e.lat : (e.center && e.center.lat), lon = e.lon != null ? e.lon : (e.center && e.center.lon);
+        if (lat == null || lon == null) continue;
+        const tg = e.tags || {};
+        l.push([lon, lat, tg['name:ar'] || tg.name || '']);
+      }
+      if (l.length){ try { localStorage.setItem('iraqGaragesData2', JSON.stringify({t:Date.now(), l})); } catch(e){} return l; }
+    } catch(e){}
+    finally { clearTimeout(t); }
+  }
+  return null;
+}
+function garageIcon(level){                     // 0 عادي | 1 حكومي (إطار أبيض) | 2 وزارة النقل (إطار مزدوج + نجمة)
+  const c = document.createElement('canvas'); c.width = c.height = 96;
+  const g = c.getContext('2d');
+  g.translate(16,16);
+  g.shadowColor = level === 2 ? '#FFB300' : '#FFD21F'; g.shadowBlur = level === 2 ? 20 : 14;
+  for (let k=0;k<(level === 2 ? 3 : 2);k++){ g.beginPath(); g.arc(32,32,27,0,Math.PI*2); g.fillStyle = '#FFD21F'; g.fill(); }
+  g.shadowBlur = 0; g.lineWidth = 4; g.strokeStyle = level ? '#ffffff' : '#1b1b1b'; g.stroke();
+  if (level === 2){ g.beginPath(); g.arc(32,32,30.5,0,Math.PI*2); g.lineWidth = 3; g.strokeStyle = '#1b1b1b'; g.stroke(); }
+  g.fillStyle = '#1b1b1b'; g.fillRect(16,18,32,25);
+  g.fillStyle = '#FFD21F'; g.fillRect(19,21,11,8); g.fillRect(34,21,11,8);
+  g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(24,46,4.5,0,Math.PI*2); g.arc(40,46,4.5,0,Math.PI*2); g.fill();
+  if (level === 2){                              // نجمة صغيرة
+    g.fillStyle = '#1b1b1b'; g.beginPath();
+    for (let k=0;k<10;k++){ const r = k%2 ? 3.2 : 7.5, a = -Math.PI/2 + k*Math.PI/5; g.lineTo(52+r*Math.cos(a), 10+r*Math.sin(a)); }
+    g.closePath(); g.fill();
+  }
+  return g.getImageData(0,0,96,96);
+}
+function labelFont(){                           // نفس خط الخريطة الأساسية حتى لا تفشل الأسماء
+  try {
+    for (const l of map.getStyle().layers){
+      const f = l.layout && l.layout['text-font'];
+      if (l.type === 'symbol' && Array.isArray(f)){
+        if (f[0] === 'literal' && Array.isArray(f[1])) return f[1];
+        if (f.every(x => typeof x === 'string')) return f;
+      }
+    }
+  } catch(e){}
+  return ['Noto Sans Regular'];
+}
+function addGarages(){
+  if (!map || !garageFeatures) return;
+  try { if (!map.hasImage('garage')) map.addImage('garage', garageIcon(0), {pixelRatio:2}); } catch(e){ console.warn(e); }
+  try { if (!map.hasImage('garage-gov')) map.addImage('garage-gov', garageIcon(1), {pixelRatio:2}); } catch(e){ console.warn(e); }
+  try { if (!map.hasImage('garage-mot')) map.addImage('garage-mot', garageIcon(2), {pixelRatio:2}); } catch(e){ console.warn(e); }
+  if (map.getSource('garages')) return;
+  const orig = theme === 'orig', vis = garageOn ? 'visible' : 'none', font = labelFont();
+  map.addSource('garages', {type:'geojson', data:{type:'FeatureCollection', features:garageFeatures}});
+  const add = def => { try { map.addLayer(def); } catch(e){ console.warn('layer ' + def.id, e); } };
+  const isGov = ['all',['==',['get','gov'],1],['!=',['get','mot'],1]], notGov = ['!=',['get','gov'],1], isMot = ['==',['get','mot'],1];
+  add({id:'garages-glow', type:'circle', source:'garages', minzoom:6, filter:notGov, layout:{visibility:vis},
+       paint:{'circle-color':'#FFD21F','circle-blur':.9,'circle-opacity':.6,'circle-radius':['interpolate',['linear'],['zoom'],6,9,10,16,14,25]}});
+  add({id:'garages-glow-gov', type:'circle', source:'garages', minzoom:3, filter:isGov, layout:{visibility:vis},
+       paint:{'circle-color':'#FFD21F','circle-blur':.9,'circle-opacity':.7,'circle-radius':['interpolate',['linear'],['zoom'],3,12,10,26,14,38]}});
+  add({id:'garages-glow-mot', type:'circle', source:'garages', minzoom:3, filter:isMot, layout:{visibility:vis},
+       paint:{'circle-color':'#FFC400','circle-blur':.85,'circle-opacity':.8,'circle-radius':['interpolate',['linear'],['zoom'],3,16,10,34,14,50]}});
+  add({id:'garages-core', type:'circle', source:'garages', minzoom:3, layout:{visibility:vis},    // نقطة صفراء احتياطية تضمن الظهور
+       paint:{'circle-color':'#FFD21F','circle-stroke-color':'#1b1b1b','circle-stroke-width':1.5,'circle-radius':['interpolate',['linear'],['zoom'],3,4,10,6,14,9]}});
+  add({id:'garages', type:'symbol', source:'garages', minzoom:6, filter:notGov,
+    layout:{
+      'icon-image':'garage', 'icon-allow-overlap':true, 'icon-ignore-placement':true,
+      'icon-size':['interpolate',['linear'],['zoom'],6,.45,10,.7,14,1],
+      'text-field':['get','label'], 'text-font':font,
+      'text-size':['interpolate',['linear'],['zoom'],9.5,0,10,12.5],
+      'text-anchor':'top', 'text-offset':[0,1.1], 'text-optional':true, 'visibility':vis
+    },
+    paint:{'text-color': orig ? '#4a3300' : '#ffffff', 'text-halo-color': orig ? '#ffffff' : '#2b394c', 'text-halo-width':1.4}});
+  add({id:'garages-gov', type:'symbol', source:'garages', minzoom:3, filter:isGov,
+    layout:{
+      'icon-image':'garage-gov', 'icon-allow-overlap':true, 'icon-ignore-placement':true,
+      'icon-size':['interpolate',['linear'],['zoom'],3,.55,10,.9,14,1.2],
+      'text-field':['get','label'], 'text-font':font,
+      'text-size':['interpolate',['linear'],['zoom'],6.5,0,7,13],
+      'text-anchor':'top', 'text-offset':[0,1.2], 'text-optional':true, 'visibility':vis
+    },
+    paint:{'text-color': orig ? '#6b4a00' : '#FFE680', 'text-halo-color': orig ? '#ffffff' : '#1d2735', 'text-halo-width':1.6}});
+  add({id:'garages-mot', type:'symbol', source:'garages', minzoom:3, filter:isMot,
+    layout:{
+      'icon-image':'garage-mot', 'icon-allow-overlap':true, 'icon-ignore-placement':true,
+      'icon-size':['interpolate',['linear'],['zoom'],3,.7,10,1.1,14,1.45],
+      'text-field':['get','label'], 'text-font':font,
+      'text-size':['interpolate',['linear'],['zoom'],6,0,6.5,14],
+      'text-anchor':'top', 'text-offset':[0,1.5], 'text-optional':true, 'visibility':vis
+    },
+    paint:{'text-color': orig ? '#6b4a00' : '#FFD21F', 'text-halo-color': orig ? '#ffffff' : '#1d2735', 'text-halo-width':1.8}});
+}
+function initGarages(){
+  if (garageFeatures){ addGarages(); return; }
+  garageFeatures = buildGarages([]);             // الحكومية تظهر فوراً دون انتظار الإنترنت
+  addGarages();
+  if (garageLoading) return;
+  garageLoading = true;
+  loadGarages().then(list => {
+    if (!list){ toast('تعذّر تحميل كراجات OSM، تم عرض الكراجات الحكومية فقط'); return; }
+    garageFeatures = buildGarages(list);
+    const src = map && map.getSource('garages');
+    if (src) src.setData({type:'FeatureCollection', features:garageFeatures});
+    toast('تم تحميل ' + garageFeatures.length + ' كراج');
+  }).finally(() => { garageLoading = false; });
+}
+function garagePopup(e){                        // يرجع true إذا الضغطة على كراج
+  if (!map) return false;
+  const layers = ['garages-mot','garages-gov','garages','garages-core','areas-osm'].filter(l => map.getLayer(l));
+  if (!layers.length) return false;
+  const bb = [[e.point.x-10, e.point.y-10], [e.point.x+10, e.point.y+10]];
+  const f = map.queryRenderedFeatures(bb, {layers})[0];
+  if (!f) return false;
+  const pr = f.properties, c = f.geometry.coordinates;
+  if (f.layer.id === 'areas-osm'){
+    showPlace({name:pr.label, lat:c[1], lon:c[0], sub:'منطقة · ' + (pr.prov ? 'محافظة ' + pr.prov : 'بغداد'), approx:+pr.approx === 1, ico:'🏘', zoom:14.5});
+    return true;
+  }
+  showPlace({name:pr.label, lat:c[1], lon:c[0], sub: pr.prov ? 'محافظة ' + pr.prov : '', gov:+pr.gov === 1, mot:+pr.mot === 1, approx:+pr.approx === 1, ico:'🚌'});
+  return true;
+}
+
+/* ===== بطاقة الموقع: تقريب + فتح في Waze ===== */
+const wz = document.getElementById('wz'), wzGo = document.getElementById('wzGo');
+let wzCur = null;
+const wzUrl = (lat,lon) => 'https://waze.com/ul?ll=' + lat.toFixed(6) + ',' + lon.toFixed(6) + '&navigate=yes&zoom=17';
+function showPlace(o){
+  wzCur = o;
+  document.getElementById('wzName').textContent = o.name || 'موقع';
+  document.getElementById('wzSub').textContent = o.sub || '';
+  document.getElementById('wzIco').textContent = o.ico || '📍';
+  const tg = document.getElementById('wzTag'); tg.hidden = !o.gov; tg.textContent = o.mot ? 'تابع لوزارة النقل · النقل الخاص' : 'كراج حكومي';
+  document.getElementById('wzApx').hidden = !o.approx;
+  wz.classList.toggle('gov', !!o.gov);
+  wzGo.href = wzUrl(o.lat, o.lon);
+  wz.classList.add('show');
+  if (!o.nofocus){
+    const zz = o.zoom || 15, z = (mapMode && map) ? Math.max(map.getZoom(), zz) : zz;
+    focusLL(o.lon, o.lat, z, .36);
+  }
+}
+function hidePlace(){ wz.classList.remove('show'); wzCur = null; }
+document.getElementById('wzX').onclick = hidePlace;
+document.getElementById('wzCopy').onclick = () => {
+  if (!wzCur) return;
+  const t = wzCur.lat.toFixed(6) + ',' + wzCur.lon.toFixed(6);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('تم نسخ الإحداثيات'), () => toast(t));
+};
+// أي اسم/مكان من الخريطة الأساسية (مدن، مستشفيات، جوامع، محطات...) قريب من نقطة الضغط
+function poiAt(e){
+  if (!map) return null;
+  const r = 12, bb = [[e.point.x-r, e.point.y-r], [e.point.x+r, e.point.y+r]];
+  let best = null, bd = 1e9;
+  for (const f of map.queryRenderedFeatures(bb)){
+    if (!f.layer || f.layer.type !== 'symbol' || !f.geometry || f.geometry.type !== 'Point') continue;
+    if (/^(garages|areas)/.test(f.layer.id)) continue;
+    const pr = f.properties || {}, name = pr['name:ar'] || pr.name;
+    if (!name) continue;
+    const pt = map.project(f.geometry.coordinates), d = Math.hypot(pt.x-e.point.x, pt.y-e.point.y);
+    if (d < bd){ bd = d; best = {f, name}; }
+  }
+  if (!best) return null;
+  const c = best.f.geometry.coordinates, prov = provOf(c[0], c[1]);
+  return {name:best.name, lat:c[1], lon:c[0], sub: prov ? 'محافظة ' + prov : ''};
+}
+let glowT = 0;
+setInterval(() => {                              // نبض خفيف للتوهج
+  if (!map || !garageOn || !isMapView || document.hidden || !map.getLayer('garages-glow')) return;
+  glowT += .18;
+  const o = .55 + .3*Math.sin(glowT);
+  ['garages-glow','garages-glow-gov','garages-glow-mot'].forEach(l => { try { if (map.getLayer(l)) map.setPaintProperty(l, 'circle-opacity', o); } catch(e){} });
+}, 90);
+document.getElementById('garageBtn').onclick = () => {
+  garageOn = !garageOn;
+  try { localStorage.setItem('iraqGarages', garageOn ? 'on' : 'off'); } catch(e){}
+  document.getElementById('garageBtn').classList.toggle('off', !garageOn);
+  ['garages-glow','garages-glow-gov','garages-glow-mot','garages-core','garages','garages-gov','garages-mot'].forEach(l => { if (map && map.getLayer(l)) map.setLayoutProperty(l, 'visibility', garageOn ? 'visible' : 'none'); });
+  toast(garageOn ? 'الكراجات: ظاهرة' : 'الكراجات: مخفية');
+  if (garageOn && !garageFeatures){ ensureMap(); if (map && mapReady) initGarages(); }
+};
+
+
+/* ===== المناطق والأحياء (بغداد) ===== */
+// m:1 = منطقة رئيسية تظهر من تقريب أبعد | approx:1 = الإحداثيات تقريبية (عدّلها إن لزم)
+const AREAS = [
+  {n:'الكرادة',         lat:33.3050, lon:44.4250, m:1},
+  {n:'البياع',          lat:33.2650, lon:44.3000, m:1},
+  {n:'شارع فلسطين',     lat:33.3700, lon:44.4450, m:1},
+  {n:'المنصور',         lat:33.3250, lon:44.3450, m:1},
+  {n:'الأعظمية',        lat:33.3790, lon:44.3640, m:1},
+  {n:'الكاظمية',        lat:33.3800, lon:44.3400, m:1},
+  {n:'مدينة الصدر',     lat:33.3890, lon:44.4650, m:1},
+  {n:'الدورة',          lat:33.2480, lon:44.4000, m:1},
+  {n:'الجادرية',        lat:33.2780, lon:44.3780, m:1},
+  {n:'الزيونة',         lat:33.3380, lon:44.4350, m:1},
+  {n:'الغزالية',        lat:33.3400, lon:44.2950, m:1},
+  {n:'العامرية',        lat:33.3000, lon:44.2850, m:1},
+  {n:'الحرية',          lat:33.3700, lon:44.3300},
+  {n:'الشعلة',          lat:33.3870, lon:44.3180},
+  {n:'الشعب',           lat:33.4000, lon:44.4200},
+  {n:'بغداد الجديدة',   lat:33.3300, lon:44.4800, m:1},
+  {n:'البلديات',        lat:33.3600, lon:44.4900},
+  {n:'الأمين',          lat:33.3000, lon:44.4600},
+  {n:'الحارثية',        lat:33.3200, lon:44.3550},
+  {n:'اليرموك',         lat:33.3050, lon:44.3500},
+  {n:'الوشاش',          lat:33.3300, lon:44.3200},
+  {n:'الجهاد',          lat:33.2900, lon:44.3000},
+  {n:'السيدية',         lat:33.2380, lon:44.3280},
+  {n:'الزعفرانية',      lat:33.2400, lon:44.5000},
+  {n:'الكرخ',           lat:33.3250, lon:44.3700, m:1},
+  {n:'الرصافة',         lat:33.3400, lon:44.4000, m:1},
+  {n:'باب المعظم',      lat:33.3430, lon:44.3880},
+  {n:'الشورجة',         lat:33.3405, lon:44.3920},
+  {n:'ساحة التحرير',    lat:33.3380, lon:44.4200},
+  {n:'باب الشرقي',      lat:33.3400, lon:44.4150},
+  {n:'العطيفية',        lat:33.3600, lon:44.3800},
+  {n:'الصالحية',        lat:33.3180, lon:44.3850},
+  {n:'السعدون',         lat:33.3350, lon:44.4100},
+  {n:'المأمون',         lat:33.3350, lon:44.3000}
+].filter((a,i,arr) => arr.findIndex(b => b.n === a.n) === i)   // منع التكرار
+ .map(a => Object.assign({approx:1}, a));
+const AREA_Q = '[out:json][timeout:40];node["place"~"^(suburb|neighbourhood|quarter)$"](32.85,44.05,33.65,44.75);out tags;';
+let areaFeatures = null, areaLoading = false;
+const areaOn = true;   // المناطق تظهر تلقائياً دائماً
+
+async function loadAreasOSM(){
+  try {
+    const c = JSON.parse(localStorage.getItem('iraqAreasData') || 'null');
+    if (c && Date.now() - c.t < 14*864e5 && c.l && c.l.length) return c.l;
+  } catch(e){}
+  for (const u of OVERPASS){
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 40000);
+    try {
+      const r = await fetch(u + '?data=' + encodeURIComponent(AREA_Q), {signal:ac.signal});
+      if (!r.ok) continue;
+      const j = await r.json(), l = [];
+      for (const e of (j.elements || [])){
+        const tg = e.tags || {}, n = tg['name:ar'] || tg.name;
+        if (n && e.lat != null && e.lon != null) l.push([e.lon, e.lat, n]);
+      }
+      if (l.length){ try { localStorage.setItem('iraqAreasData', JSON.stringify({t:Date.now(), l})); } catch(e){} return l; }
+    } catch(e){}
+    finally { clearTimeout(t); }
+  }
+  return null;
+}
+function buildAreas(osm){                       // الأحياء الإضافية من OSM فقط (الأساسية أسماء DOM)
+  const feats = [], names = new Set(AREAS.map(a => a.n));
+  for (const [lon,lat,n] of osm){
+    if (names.has(n) || AREAS.some(a => Math.abs(a.lat-lat) < .004 && Math.abs(a.lon-lon) < .004)) continue;
+    names.add(n);
+    feats.push({type:'Feature', properties:{label:n, prov:provOf(lon,lat), approx:0}, geometry:{type:'Point', coordinates:[lon,lat]}});
+  }
+  return feats;
+}
+// أسماء المناطق الأساسية: تظهر تلقائياً مثل أسماء المحافظات (بدون ضغط) وتختفي عند التزاحم
+let areaDom = null;
+function buildAreaLabels(){
+  if (areaDom || !map) return;
+  areaDom = AREAS.map(a => {
+    const wrap = document.createElement('div'), lab = document.createElement('span');
+    lab.className = 'plabel alabel off'; lab.textContent = a.n;
+    lab.onclick = ev => { ev.stopPropagation(); showPlace({name:a.n, lat:a.lat, lon:a.lon, sub:'منطقة · بغداد', approx:!!a.approx, ico:'🏘', zoom:14.5}); };
+    wrap.appendChild(lab);
+    new maplibregl.Marker({element:wrap, anchor:'center'}).setLngLat([a.lon,a.lat]).addTo(map);
+    return {a, lab, wrap};
+  });
+  updateAreaLabels();
+}
+function updateAreaLabels(){
+  if (!map || !areaDom) return;
+  const z = map.getZoom(), placed = [];
+  const order = areaDom.slice().sort((x,y) => (y.a.m?1:0) - (x.a.m?1:0));
+  for (const d of order){
+    let show = areaOn && z >= (d.a.m ? 9.8 : 11.6);
+    if (show){
+      const pt = map.project([d.a.lon, d.a.lat]), w = d.a.n.length*9 + 14, h = 22;
+      const box = [pt.x-w/2, pt.y-h/2, pt.x+w/2, pt.y+h/2];
+      if (placed.some(b => !(box[2]<b[0] || box[0]>b[2] || box[3]<b[1] || box[1]>b[3]))) show = false; else placed.push(box);
+    }
+    d.lab.classList.toggle('off', !show);
+    d.wrap.style.zIndex = d.a.m ? 3 : 2;
+  }
+}
+function addAreas(){                             // أحياء OSM الإضافية (نص فقط)
+  if (!map || !areaFeatures || !areaFeatures.length || map.getSource('areas')) return;
+  const orig = theme === 'orig';
+  map.addSource('areas', {type:'geojson', data:{type:'FeatureCollection', features:areaFeatures}});
+  try {
+    map.addLayer({
+      id:'areas-osm', type:'symbol', source:'areas', minzoom:12.5,
+      layout:{'text-field':['get','label'], 'text-font':labelFont(), 'text-size':['interpolate',['linear'],['zoom'],12.5,12,16,15], 'text-optional':true},
+      paint:{'text-color': orig ? '#4a3300' : '#ffffff', 'text-halo-color': orig ? '#ffffff' : '#2b394c', 'text-halo-width':1.5}
+    });
+  } catch(e){ console.warn('areas-osm', e); }
+}
+function initAreas(){
+  buildAreaLabels();
+  if (areaFeatures){ addAreas(); return; }
+  if (areaLoading) return;
+  areaLoading = true;
+  loadAreasOSM().then(osm => { if (!osm) return; areaFeatures = buildAreas(osm); addAreas(); }).finally(() => { areaLoading = false; });
+}
+
+/* ===== موقع الشعار على الخريطة ===== */
+const HQS = [
+  {name:'اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق', lat:33.35827417597468, lon:44.418741109792606, sub:'المقر'},
+  {name:'اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق', lat:32.5439192, lon:45.8835587, sub:'مكتب الاتحاد'}
+];
+let hqMarkers = [];
+function addHQ(){
+  if (!map || hqMarkers.length) return;
+  HQS.forEach(h => {
+    const wrap = document.createElement('div');
+    wrap.style.zIndex = 6;
+    const pin = document.createElement('div'); pin.className = 'hq';
+    const inn = document.createElement('div'); inn.className = 'hq-in';
+    const img = document.createElement('img'); img.src = LOGO_SRC; img.alt = '';
+    inn.appendChild(img); pin.appendChild(inn); wrap.appendChild(pin);
+    wrap.addEventListener('click', ev => { ev.stopPropagation(); showPlace({name:h.name, lat:h.lat, lon:h.lon, sub:h.sub, ico:'📍'}); });
+    hqMarkers.push(new maplibregl.Marker({element:wrap, anchor:'bottom', offset:[0,11]}).setLngLat([h.lon, h.lat]).addTo(map));
+  });
+}
+
+function ensureMap(){
+  if (map || mapFailed || !window.maplibregl) return;
+  try { maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/mapbox-gl-rtl-text.js', true); } catch(e){}
+  try {
+    map = new maplibregl.Map({
+      container:'map',
+      style:STYLE_URL,
+      center:[44.2,33.1], zoom:5, minZoom:3.5, maxZoom:19, maxPitch:85,
+      attributionControl:false, renderWorldCopies:false, fadeDuration:200,
+      maxBounds:WIDE
+    });
+    map.addControl(new maplibregl.ScaleControl({maxWidth:90, unit:'metric'}), 'bottom-left');
+    map.on('load', () => {
+      restyle(); setupSky(); buildLabels(); addHQ(); initGarages(); initAreas();
+      loadIraq().then(r => { irqRings = r; addMask(r); }).catch(() => {}).then(() => { mapReady = true; });
+    });
+    map.on('move', () => { if (mapMode) syncCamFromMap(); updateLabels(); updateAreaLabels(); });
+    map.on('click', e => {                       // الضغط على محافظة داخل الخريطة
+      if (garagePopup(e)) return;
+      const poi = poiAt(e);
+      if (poi){ showPlace(poi); return; }
+      hidePlace();
+      const pt = ll2m(e.lngLat.lng, e.lngLat.lat);
+      const hit = provs.find(p => inPoly(pt, p.poly));
+      if (hit && hit !== selected) choose(hit);
+    });
+  } catch(e){ mapFailed = true; map = null; }
+}
+function restyle(){                    // أسماء عربية + ألوان هادئة (الأرض #485970)
+  const calm = theme === 'calm';
+  const set = (l,prop,val) => { if (!calm) return; try { map.setPaintProperty(l.id,prop,val); } catch(e){} };
+  (map.getStyle().layers || []).forEach(l => {
+    const id = l.id;
+    if (l.type === 'symbol'){
+      if (l.layout && l.layout['text-field']){
+        const t = JSON.stringify(l.layout['text-field']);
+        if (/name/.test(t) && !/housenumber/.test(t)){
+          try { map.setLayoutProperty(id, 'text-field', ['coalesce', ['get','name:ar'], ['get','name'], ['get','name:latin']]); } catch(e){}
+        }
+        set(l,'text-color','#e8eef6'); set(l,'text-halo-color','#2b394c'); set(l,'text-halo-width',1.3);
+      }
+    }
+    else if (l.type === 'background') set(l,'background-color','#485970');
+    else if (l.type === 'fill'){
+      if (/water/.test(id)) set(l,'fill-color','#33455c');
+      else if (/building/.test(id)) set(l,'fill-color','#5a6d86');
+      else set(l,'fill-color','#4d5f77');
+    }
+    else if (l.type === 'fill-extrusion') set(l,'fill-extrusion-color','#5d7089');
+    else if (l.type === 'line'){
+      if (/water/.test(id)) set(l,'line-color','#3a4d65');
+      else if (/boundary/.test(id)) set(l,'line-color','#93a7c0');
+      else if (/road|street|highway|motorway|trunk|primary|secondary|tertiary|minor|service|track|path|link|bridge|tunnel/.test(id) && !/rail|aeroway|ferry|arrow|oneway/.test(id)){
+        const main = /motorway|trunk|primary|secondary/.test(id);          // الشوارع الرئيسية
+        const casing = /casing/.test(id);
+        set(l,'line-color', main ? (casing ? '#9a7712' : '#F5C542') : (casing ? '#242a31' : '#3a414b'));   // الفرعية رصاصي غامق
+      }
+      else if (/casing/.test(id)) set(l,'line-color','#394859');
+      else set(l,'line-color','#6a7d96');
+    }
+  });
+}
+
+function syncMapFromCam(cyw,syw,se){
+  const xr = (W/2-OX)/S, yr = ((OY-Hh/2)/S)/se;
+  const x = xr*cyw + yr*syw, y = -xr*syw + yr*cyw;
+  const [lon,lat] = m2ll(x,y);
+  map.jumpTo({center:[lon,lat], zoom:zForS(S,lat), bearing:cam.yaw*DEG, pitch:clamp(90-cam.elev*DEG,0,85)});
+}
+function syncCamFromMap(){
+  const c = map.getCenter(), z = map.getZoom();
+  const Seq = MPU/(78271.517*Math.cos(c.lat*Math.PI/180)/Math.pow(2,z));
+  cam.zoom = Seq/S0;
+  cam.elev = clamp((90-map.getPitch())*Math.PI/180, 5*Math.PI/180, 89*Math.PI/180);
+  cam.yaw = cam.yawT = map.getBearing()/DEG;
+  const [x,y] = ll2m(c.lng,c.lat);
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+  const xr = x*cy - y*sy, yr = x*sy + y*cy;
+  cam.px = (W/2 - xr*Seq) - W/2;
+  cam.py = (Hh/2 + yr*Math.sin(cam.elev)*Seq) - (Hh*.45 + 10*Seq*Math.cos(cam.elev));
+  if (!flying && cam.zoom < Z_EXIT) goHome();   // التبعيد = رجوع للمجسم
+}
+function enterMap(){
+  mapMode = true; ptrs.clear(); pinch0 = null; hovered = null; cam.intro = false;
+  mapEl.classList.add('on'); canvas.style.pointerEvents = 'none';
+}
+function exitMap(){
+  mapMode = false;
+  mapEl.classList.remove('on'); canvas.style.pointerEvents = '';
+}
+
+/* تقريب لنقطة (يعمل في المجسم وفي الخريطة) */
+function focusLL(lon,lat,z,fy){
+  z = Math.max(z, zForS(S0*2.7, lat));
+  if (mapMode && map){
+    flying = true;
+    map.once('moveend', () => { flying = false; });
+    map.flyTo({center:[lon,lat], zoom:z, pitch:Math.max(map.getPitch(),24), offset:[0,(fy-.5)*Hh], curve:1.2, duration:1500, essential:true});
+    return;
+  }
+  const Seq = MPU/(78271.517*Math.cos(lat*Math.PI/180)/Math.pow(2,z));
+  const [x,y] = ll2m(lon,lat), el = 66*Math.PI/180;
+  cam.intro = false; cam.yawT = 0;
+  cam.anim = { z:Seq/S0, px:-Seq*x, py:(Hh*fy + Seq*y*Math.sin(el)) - (Hh*.45 + 10*Seq*Math.cos(el)), el };
+}
+function focusProv(p){
+  const lat = p.ll[1];
+  const mPerPx = Math.sqrt(p.area)*MPU/(0.62*Math.min(W,Hh));
+  const z = Math.log2(78271.517*Math.cos(lat*Math.PI/180)/mPerPx);
+  focusLL(p.ll[0], lat, clamp(z, 0, 11), .42);
+}
+
+openBtn.onclick = () => {
+  if (mapMode || isMapView){ goHome(); return; }
+  if (!window.maplibregl || mapFailed){ toast('الخريطة تحتاج اتصالاً بالإنترنت'); return; }
+  select(null);
+  focusLL(43.7, 33.1, 0, .5);
+};
+
+document.getElementById('compass').onclick = () => {
+  cam.intro = false; cam.yawT = 0;
+  if (mapMode && map) map.easeTo({bearing:0, duration:600});
+};
+
+document.getElementById('locate').onclick = () => {
+  if (!navigator.geolocation){ toast('الموقع غير مدعوم في هذا المتصفح'); return; }
+  if (!window.maplibregl || mapFailed){ toast('الخريطة تحتاج اتصالاً بالإنترنت'); return; }
+  toast('جارٍ تحديد موقعك…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lon = pos.coords.longitude, lat = pos.coords.latitude;
+    ensureMap();
+    if (!map){ toast('تعذّر فتح الخريطة'); return; }
+    const place = () => {
+      if (!meMarker){ const el = document.createElement('div'); el.className = 'me'; meMarker = new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(map); }
+      else meMarker.setLngLat([lon,lat]);
+    };
+    map.loaded() ? place() : map.once('load', place);
+    select(null);
+    focusLL(lon, lat, 14, .5);
+  }, () => toast('تعذّر الحصول على موقعك'), {enableHighAccuracy:true, timeout:10000});
+};
+
+document.getElementById('theme').onclick = () => {
+  theme = theme === 'calm' ? 'orig' : 'calm';
+  try { localStorage.setItem('iraqTheme', theme); } catch(e){}
+  document.body.classList.toggle('theme-orig', theme === 'orig');
+  toast(theme === 'orig' ? 'الثيم: الأصلي' : 'الثيم: الهادئ');
+  if (!map || !mapReady) return;
+  map.setStyle(STYLE_URL, {diff:false});
+  map.once('style.load', () => { restyle(); setupSky(); if (irqRings) addMask(irqRings); addGarages(); addAreas(); });
+};
+
+addEventListener('load', () => setTimeout(ensureMap, 800));   // تحميل مسبق للخريطة
+
+function frame(now){
+  requestAnimationFrame(frame);
+  if (!W) return;
+
+  stepAnim();
+  if (!mapMode && !cam.anim && cam.zoom < 1.15){ cam.px *= .85; cam.py *= .85; }
+  cam.yaw += (cam.yawT - cam.yaw)*(cam.intro ? .06 : .35);
+  const yaw = cam.yaw, el = cam.elev;
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw), se = Math.sin(el), ce = Math.cos(el);
+  S0 = Math.min(W,Hh*.86)/132; S = S0*cam.zoom;
+  OX = W/2 + cam.px; OY = Hh*.45 + 10*S*ce + cam.py;
+
+  // البوصلة
+  const nd = `rotate(${(-yaw*DEG).toFixed(1)}deg)`;
+  if (nd !== lastNeedle){ needle.style.transform = nd; lastNeedle = nd; }
+
+  // انتقال المجسم ↔ الخريطة
+  if (cam.zoom > 1.1) ensureMap();
+  const live = !!(map && mapReady);
+  const blend = live ? smooth(clamp((cam.zoom-Z_START)/(Z_FULL-Z_START),0,1)) : 0;
+  const HK = 1 - blend;
+  if (live){
+    if (!mapMode && cam.zoom > 1.25) syncMapFromCam(cyw,syw,se);
+    if (blend > .002 && now - lastWorm > 24 && map.getSource('iraq-worm')){
+      lastWorm = now;
+      if (!trackMap && irqRings){
+        let ring = irqRings.reduce((m,r) => r.length > m.length ? r : m, irqRings[0]).slice();
+        const f0 = ring[0], l0 = ring[ring.length-1];
+        if (f0[0] === l0[0] && f0[1] === l0[1]) ring.pop();
+        trackMap = makeTrack(ring, 0.84);
+      }
+      if (trackMap){
+        const head = (now/1000/WORM_LOOP)*trackMap.total, len = trackMap.total*WORM_FRAC, K = 24;
+        const pts = wormPts(trackMap, head, len, K), feats = [];
+        for (let i=1;i<=K;i++) feats.push({type:'Feature', properties:{w:wormW(i/K, now)}, geometry:{type:'LineString', coordinates:[pts[i-1], pts[i]]}});
+        try { map.getSource('iraq-worm').setData({type:'FeatureCollection', features:feats}); } catch(e){}
+      }
+    }
+    mapEl.style.opacity = blend;
+    mapEl.style.visibility = blend > .002 ? 'visible' : 'hidden';
+    if (!mapMode && !cam.anim && cam.zoom >= Z_FULL && ptrs.size === 0) enterMap();
+  }
+  const mv = blend > .55;
+  if (mv !== isMapView){ isMapView = mv; document.body.classList.toggle('mapview', mv); openBtn.textContent = mv ? '🧊' : '🗺'; }
+
+  // الحالات
+  for (const p of provs){
+    const tSel = p === selected ? 1 : 0, tHov = (p === hovered && p !== selected) ? 1 : 0;
+    p.sel += (tSel-p.sel)*.16; p.hov += (tHov-p.hov)*.2;
+    const target = p === selected ? LIFT_SEL : p === hovered ? LIFT_HOV : 0;
+    p.lift += (target-p.lift)*.16;
+    p.appear = easeOut(clamp((now-T0-p.delay)/900,0,1));
+    p.col = mix(mix(p.base, HOVERC, p.hov*.5), TEAL, p.sel);
+  }
+
+  if (blend >= .999){ if (!canvasHidden){ canvas.style.visibility = 'hidden'; canvasHidden = true; } return; }
+  if (canvasHidden){ canvas.style.visibility = ''; canvasHidden = false; }
+  ctx.clearRect(0,0,W,Hh);
+
+  // سماء عند خفض الكاميرا
+  const skyK = clamp((38*Math.PI/180 - el)/(26*Math.PI/180), 0, 1);
+  if (skyK > .01){
+    let far = -1e9;
+    for (const q of DATA.outline){ const v = q[0]*syw + q[1]*cyw; if (v > far) far = v; }
+    const hy = OY - (far*se + H_BASE*HK*ce)*S;
+    if (hy > 0){
+      const g = ctx.createLinearGradient(0,0,0,hy);
+      g.addColorStop(0,'#1f5fa8'); g.addColorStop(.55,'#6aaee8'); g.addColorStop(.88,'#cfe6f7'); g.addColorStop(1,'#ffe3b8');
+      ctx.save(); ctx.globalAlpha = skyK; ctx.fillStyle = g; ctx.fillRect(0,0,W,hy+1);
+      const g2 = ctx.createLinearGradient(0,hy,0,hy+70);
+      g2.addColorStop(0,'rgba(255,227,184,.55)'); g2.addColorStop(1,'rgba(255,227,184,0)');
+      ctx.fillStyle = g2; ctx.fillRect(0,hy,W,70); ctx.restore();
+    }
+  }
+  hits = [];
+  const P3 = (x,y,z) => xf(x,y,z,cyw,syw,se,ce);
+  const path = pts => { ctx.beginPath(); pts.forEach((q,i) => i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.closePath(); };
+
+  // 1) الظل
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 34*DPR*Math.max(.7,cam.zoom);
+  ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 16*DPR;
+  ctx.fillStyle = '#0a1512';
+  for (const p of provs){ path(p.poly.map(q => P3(q[0],q[1],0))); ctx.fill(); }
+  ctx.restore();
+
+  // 2) الجدران
+  function wallQuads(p, lifted){
+    const hb = Math.max(H_BASE*HK*p.appear, .001), top = hb + p.lift*HK;
+    const quads = [], n = p.poly.length;
+    for (let i=0;i<n;i++){
+      const a = p.poly[i], b = p.poly[(i+1)%n];
+      const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1;
+      const nx=dy/L, ny=-dx/L;
+      const nrx = nx*cyw - ny*syw, nry = nx*syw + ny*cyw;
+      if (nry > -0.002) continue;
+      const z0 = (lifted && !p.ext[i]) ? hb : 0;
+      if (top - z0 < .01) continue;
+      const q = [P3(a[0],a[1],z0), P3(b[0],b[1],z0), P3(b[0],b[1],top), P3(a[0],a[1],top)];
+      const dot = nrx*LIGHT[0] + nry*LIGHT[1];
+      quads.push({p, pts:q, depth:(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4, k:.50+.40*clamp(dot,0,1)});
+    }
+    return quads;
+  }
+  function drawQuads(quads){
+    for (const q of quads){
+      path(q.pts);
+      ctx.fillStyle = rgb(q.p.col, q.k);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.stroke();
+      hits.push({prov:q.p, pts:q.pts});
+    }
+  }
+  function drawTop(p){
+    const top = Math.max(H_BASE*HK*p.appear,.001) + p.lift*HK;
+    const pts = p.poly.map(q => P3(q[0],q[1],top));
+    path(pts);
+    ctx.fillStyle = rgb(p.col);
+    ctx.fill();
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    pts.forEach(q => { x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[0]); y1=Math.max(y1,q[1]); });
+    const g = ctx.createLinearGradient(x0,y0,x1,y1);
+    g.addColorStop(0,'rgba(255,255,255,.28)'); g.addColorStop(1,'rgba(120,70,0,.10)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = p.sel > .5 ? 2 : 1.3; ctx.stroke();
+    hits.push({prov:p, pts});
+    const o = FORCE[p.id] || [0,0];
+    p.topPt = P3(p.cx+o[0], p.cy+o[1], top);
+  }
+
+  const flat = provs.filter(p => p.lift < .05), lifted = provs.filter(p => p.lift >= .05);
+  let quads = [];
+  flat.forEach(p => quads.push(...wallQuads(p,false)));
+  quads.sort((a,b) => a.depth - b.depth);
+  drawQuads(quads);
+  flat.forEach(drawTop);
+
+  // الشعار شفاف فوق سطح الخريطة (مقصوص داخل المحافظات، ويرتفع مع المحافظة المختارة فلا يختفي)
+  const appAll = Math.min(...provs.map(p => p.appear));
+  function drawLogo(list, z){
+    if (!(LOGO.complete && LOGO.naturalWidth) || HK <= .02) return;
+    const iw = LOGO.naturalWidth, ih = LOGO.naturalHeight;
+    const sw = LOGO_SIZE, sh = LOGO_SIZE*ih/iw;
+    const x0 = LOGO_C[0]-sw/2, y0 = LOGO_C[1]-sh/2;
+    const A = P3(x0,y0+sh,z), B = P3(x0+sw,y0+sh,z), C = P3(x0,y0,z);
+    ctx.save();
+    ctx.beginPath();
+    for (const p of list){
+      p.poly.forEach((q,i) => { const t = P3(q[0],q[1],z); i ? ctx.lineTo(t[0],t[1]) : ctx.moveTo(t[0],t[1]); });
+      ctx.closePath();
+    }
+    ctx.clip();
+    ctx.globalAlpha = LOGO_ALPHA*HK*appAll;
+    ctx.transform((B[0]-A[0])/iw, (B[1]-A[1])/iw, (C[0]-A[0])/ih, (C[1]-A[1])/ih, A[0], A[1]);
+    ctx.drawImage(LOGO, 0, 0);
+    ctx.restore();
+  }
+  drawLogo(flat, Math.max(H_BASE*HK*appAll, .001));
+
+  lifted.sort((a,b) => P3(a.cx,a.cy,0)[2] - P3(b.cx,b.cy,0)[2]);
+  for (const p of lifted){
+    const qs = wallQuads(p,true).sort((a,b) => a.depth-b.depth);
+    drawQuads(qs); drawTop(p);
+    drawLogo([p], Math.max(H_BASE*HK*p.appear,.001) + p.lift*HK);
+  }
+
+  // دودة سوداء تجري على حدود العراق
+  if (HK > .05){
+    const zb = Math.max(H_BASE*HK*appAll, .001);
+    const head = (now/1000/WORM_LOOP)*track3.total, len = track3.total*WORM_FRAC, K = 36;
+    const pts = wormPts(track3, head, len, K).map(q => P3(q[0],q[1],zb));
+    ctx.save();
+    ctx.globalAlpha = HK*appAll; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = '#FFD21F'; ctx.shadowBlur = 14*DPR;                       // توهج أصفر
+    ctx.strokeStyle = 'rgba(255,210,31,.5)'; ctx.lineWidth = 5.5;
+    ctx.beginPath(); pts.forEach((q,i) => i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1])); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = '#000';
+    for (let i=1;i<pts.length;i++){
+      ctx.lineWidth = wormW(i/K, now);
+      ctx.beginPath(); ctx.moveTo(pts[i-1][0],pts[i-1][1]); ctx.lineTo(pts[i][0],pts[i][1]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 3) الأسماء
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl'; ctx.lineJoin = 'round';
+  for (const p of provs){
+    if (!p.topPt || p.appear < .8) continue;
+    const active = p.sel > .5 || p === hovered;
+    
+    const size = active ? clamp(S*3.6,14,19) : FORCE[p.id] ? clamp(S*2.6,9.5,13) : clamp(S*3,10.5,14);
+    ctx.font = `700 ${size}px Tajawal, "Segoe UI", Tahoma, sans-serif`;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,248,205,.85)';
+    ctx.strokeText(p.ar, p.topPt[0], p.topPt[1]);
+    ctx.fillStyle = '#000';
+    ctx.fillText(p.ar, p.topPt[0], p.topPt[1]);
+  }
+}
+
+resize();
+const hm = location.hash.match(/sel=(\w+)/);
+if (hm) select(provs.find(p => p.id === hm[1]) || null);
+(document.fonts && document.fonts.load) ? document.fonts.load('700 14px Tajawal').finally(() => requestAnimationFrame(frame)) : requestAnimationFrame(frame);
+})();
+</script>
+<script src="../language.js"></script>
+</body>
+</html>
