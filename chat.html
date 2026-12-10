@@ -1,0 +1,2362 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#ffc400">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="اتحاد العاملين">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <meta name="color-scheme" content="light">
+  <title>دردشة عامة | اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bar: #d7ad32;
+      --bar-ink: #25221a;
+      --bg: #f3f5f7;
+      --surface: #fff;
+      --fg: #202936;
+      --muted: #667085;
+      --line: #e3e7ed;
+      --mine: #fff8e6;
+      --font: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+    body {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--fg);
+      font: 17px/1.5 var(--font);
+    }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+    /* ---------- header ---------- */
+    .topbar {
+      flex: none;
+      height: calc(58px + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 2px 10px rgba(16,24,40,.06);
+      z-index: 5;
+    }
+    .back-link {
+      flex: none;
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      color: inherit; text-decoration: none;
+    }
+    .back-link:hover, .back-link:active { background: #f2f4f7; }
+    .back-link svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .avatar {
+      flex: none;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 3px rgba(16,24,40,.08);
+      display: grid; place-items: center;
+      overflow: hidden;
+    }
+    .avatar img { width: 31px; height: 31px; object-fit: contain; }
+    .head-text { min-width: 0; flex: 1; line-height: 1.25; }
+    .head-text strong { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .head-text small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .online-badge {
+      flex: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #f8fafb;
+      border: 1px solid var(--line);
+      font: 700 11.5px var(--font);
+      white-space: nowrap;
+    }
+    .online-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 2px rgba(22,163,74,.2); }
+    .tabs {
+      flex: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--line);
+      z-index: 4;
+    }
+    .tab {
+      min-height: 46px;
+      border: 0; border-bottom: 3px solid transparent;
+      background: transparent; color: var(--muted);
+      font: 500 15px var(--font);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer;
+    }
+    .tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .private-unread-badge { display: inline-grid; min-width: 18px; height: 18px; margin-inline-start: 4px; padding: 0 4px; place-items: center; border-radius: 999px; background: #d93025; color: #fff; font: 800 10px/1 var(--font); vertical-align: middle; }
+    .private-unread-badge[hidden] { display: none; }
+    .tab:hover { color: var(--fg); background: #fafbfc; }
+    .tab.is-active { color: #8b6814; font-weight: 700; border-bottom-color: var(--bar); background: #fff; }
+    .admin-recipient { padding: 8px 12px; border-bottom: 1px solid var(--line); background: #fff; }
+    .admin-recipient label { display: flex; align-items: center; gap: 10px; max-width: 900px; margin: 0 auto; color: var(--muted); font: 500 13px var(--font); }
+    .admin-recipient select { min-width: 0; flex: 1; min-height: 36px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--fg); font: 500 14px var(--font); }
+    #admin-recipient[hidden] { display: none !important; }
+    .name-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      flex: none;
+      max-width: 38vw;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: inherit;
+      font: 700 11.5px var(--font);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    @media (max-width: 380px) {
+      .online-badge { gap: 4px; padding-inline: 6px; }
+      .online-label { display: none; }
+      .name-btn { max-width: 18vw; padding-inline: 5px; }
+    }
+
+    /* ---------- conversation ---------- */
+    .chat-bg { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .chat-bg::before {
+      content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background: url("images/الاتحاد.png") center / min(55%, 320px) no-repeat;
+      opacity: .055;
+    }
+    .conversation {
+      position: relative; z-index: 1;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 16px max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
+      background: transparent;
+    }
+    .conversation::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    .message-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; max-width: 900px; margin-inline: auto; }
+    .day-sep { align-self: center; margin: 8px 0 5px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.88); color: var(--muted); font-size: 11.5px; box-shadow: 0 1px 3px rgba(16,24,40,.04); }
+    .message {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      column-gap: 10px;
+      max-width: min(72%, 500px);
+      min-width: 0;
+      width: fit-content;
+      padding: 6px 10px 4px;
+      border-radius: 12px;
+      border: 1px solid #e6e9ef;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(16,24,40,.04);
+      overflow-wrap: anywhere;
+      overflow: visible;
+    }
+    .message.other { align-self: flex-end; border-bottom-left-radius: 4px; }
+    .message.mine {
+      align-self: flex-start;
+      border-bottom-right-radius: 4px;
+      background: #4b5563;
+      border-color: #374151;
+    }
+    .message.mine p { color: #fff; }
+    .message.mine .meta { color: #d1d5db; }
+    .message.mine .message-action-status { color: #fecdd3; }
+    .sender {
+      flex: 0 0 100%; display: flex; align-items: center; gap: 7px;
+      margin-bottom: 2px; font-size: 13.5px; font-weight: 700; color: var(--user-color, #a06b00);
+    }
+    .message.mine .sender { color: #fff; }
+    .sender-avatar {
+      flex: none; width: 27px; height: 27px; display: block; overflow: hidden;
+      border: 1px solid rgba(28,26,20,.14); border-radius: 50%; object-fit: cover;
+      background: #fff;
+    }
+    .sender-avatar-placeholder {
+      display: grid; place-items: center; background: var(--user-color, #a06b00);
+      border-color: rgba(255,255,255,.55); color: #fff; font-size: 13px; line-height: 1;
+    }
+    .sender-avatar-union { padding: 2px; object-fit: contain; }
+    .sender-info { min-width: 0; display: grid; gap: 1px; }
+    .sender-name { overflow-wrap: anywhere; }
+    .sender-details { color: #5d5a4c; font-size: 11px; font-weight: 500; line-height: 1.25; }
+    .message.mine .sender-details { color: #e5e7eb; }
+    .message > img, .message > .voice-player, .message > audio { flex: 0 0 100%; }
+    .message p { margin: 0; min-width: 0; white-space: pre-wrap; font: 400 14.5px/1.55 var(--font), "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif; color: #1f2937; }
+    .message .deleted-message { color: #7b8190; font-style: italic; }
+    .message audio {
+      display: block;
+      width: min(280px, 68vw);
+      height: 42px;
+      margin: 3px 0;
+      border-radius: 12px;
+      background: rgba(255,255,255,.72);
+    }
+    .voice-player {
+      width: min(300px, 72vw);
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 9px;
+      margin: 4px 0 2px;
+      direction: ltr;
+      padding: 7px 9px 7px 7px;
+      border: 1px solid rgba(28,26,20,.08);
+      border-radius: 18px;
+      background: rgba(255,255,255,.82);
+      box-shadow: 0 3px 10px rgba(16,24,40,.07);
+      user-select: none;
+    }
+    .voice-play {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #263b56;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(38,59,86,.20);
+    }
+    .voice-play:disabled { cursor: wait; opacity: .6; }
+    .voice-play svg { width: 20px; height: 20px; fill: currentColor; }
+    .voice-wave-track {
+      position: relative;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      direction: ltr;
+    }
+    .voice-wave-track i {
+      flex: 1;
+      min-width: 2px;
+      max-width: 3px;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd3df;
+      transition: height .12s ease, background .12s ease;
+      pointer-events: none;
+    }
+    .voice-wave-track i.is-played { background: #d7ad32; }
+    .message.is-playing-voice .voice-wave-track i.is-played {
+      animation: voice-wave-pulse .48s ease-in-out infinite alternate;
+    }
+    @keyframes voice-wave-pulse {
+      to { filter: brightness(.82); }
+    }
+    .voice-time {
+      color: #667085;
+      font: 700 11px/1 "Segoe UI",Tahoma,sans-serif;
+      text-align: right;
+      direction: ltr;
+      font-variant-numeric: tabular-nums;
+    }
+    .meta { order: 2; flex: none; align-self: flex-end; margin-left: 0; margin-right: auto; padding-top: 3px; direction: ltr; unicode-bidi: isolate; color: #9aa4b2; font: 400 10.5px/1.2 "Segoe UI", Tahoma, Arial, sans-serif; }
+    .message-actions {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 1px;
+    }
+    .message.other .message-actions { left: calc(100% + 3px); }
+    .message.mine .message-actions { right: calc(100% + 3px); }
+    .message .message-delete { display: none; }
+    .message.show-actions .message-delete { display: inline-flex; }
+    .message-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #a3acb9;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .message-action:hover { background: rgba(16,24,40,.06); color: #475467; }
+    .message-action:active { background: rgba(16,24,40,.10); }
+    .message-action:focus-visible { outline: 2px solid #a06b00; outline-offset: 1px; }
+    .message-action-icon { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .message-emoji-button { color: #8f99a8; }
+    .message-speak { min-width: 40px; min-height: 40px; border-radius: 12px; color: #667085; }
+    .message-speak .message-action-icon { width: 26px; height: 26px; stroke-width: 1.9; }
+    .message-action-status { order: 5; flex: 0 0 100%; display: block; margin-top: 2px; color: #8c2432; font-size: 11px; }
+    .message-action-status:empty { display: none; }
+    .message-delete { color: #c9a19c; }
+    .message-delete:hover { background: #fdf0ef; color: #b42318; }
+    .message-reactions-row { order: 3; flex: 0 0 100%; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .reaction-total-count {
+      min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+      margin-inline-start: 2px; padding: 0 6px; border: 1px solid #e4e8ee; border-radius: 999px;
+      background: #f8fafc; color: #667085; font: 700 11px/1 var(--font);
+    }
+    .reaction-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 7px 0 6px;
+      border: 1px solid #e4e8ee;
+      border-radius: 999px;
+      background: #fff;
+      color: #667085;
+      font: 600 11.5px/1 var(--font);
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .reaction-chip:hover { background: #f8fafc; }
+    .reaction-chip.is-mine { border-color: #d9c68a; background: #fbf6e6; color: #7a5c14; }
+    .reaction-chip-count { min-width: 1ch; text-align: center; font-variant-numeric: tabular-nums; }
+    .reaction-chip-emoji { width: 16px; height: 16px; object-fit: contain; pointer-events: none; }
+    .reaction-chip-emoji.is-text, .message-emoji-img.is-text { font: 16px/1 "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif; }
+    .reaction-people-backdrop { position: fixed; z-index: 10050; inset: 0; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(16,24,40,.38); }
+    .reaction-people-backdrop.open { display: flex; }
+    .reaction-people { width: min(320px, 100%); max-height: 70vh; display: flex; flex-direction: column; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(16,24,40,.24); overflow: hidden; }
+    .reaction-people-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .reaction-people-head strong { flex: 1; font-size: 15px; }
+    .reaction-people-head .reaction-chip-emoji { width: 24px; height: 24px; }
+    .reaction-people-close { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f2f4f7; color: #475467; font: 22px/1 var(--font); cursor: pointer; }
+    .reaction-people ul { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; }
+    .reaction-people li { padding: 9px 16px; font-size: 15px; border-bottom: 1px solid #f2f4f7; }
+    .reaction-people li:last-child { border-bottom: 0; }
+    .message-emoji-picker {
+      position: absolute;
+      z-index: 100;
+      bottom: calc(100% + 6px);
+      width: 232px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      padding: 7px;
+      border: 1px solid #e4e8ee;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(16,24,40,.14);
+    }
+    .message.other .message-emoji-picker { left: 0; }
+    .message.mine .message-emoji-picker { right: 0; }
+    .message-emoji-picker.is-below { bottom: auto; top: calc(100% + 6px); }
+    .message-emoji-picker[hidden] { display: none; }
+    .message-emoji-option {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
+      transition: background .12s ease, transform .12s ease;
+    }
+    .message-emoji-option:hover,
+    .message-emoji-option:focus-visible { background: #f2f4f7; outline: none; transform: scale(1.12); }
+    .message-emoji-img { width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
+    .delete-dialog-backdrop {
+      position: fixed;
+      z-index: 10040;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(16,24,40,.38);
+      backdrop-filter: blur(5px);
+    }
+    .delete-dialog-backdrop.open { display: flex; }
+    .delete-dialog {
+      width: min(390px, 100%);
+      padding: 20px;
+      border: 1px solid rgba(28,26,20,.10);
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 20px 50px rgba(16,24,40,.24);
+      text-align: center;
+    }
+    .delete-dialog-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff1f0;
+      color: #b42318;
+    }
+    .delete-dialog-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .delete-dialog h3 { margin: 0 0 7px; color: #1d2939; font-size: 19px; }
+    .delete-dialog p { margin: 0; color: #667085; font-size: 14px; line-height: 1.7; }
+    .delete-dialog-actions { display: flex; gap: 9px; margin-top: 18px; }
+    .delete-dialog-actions button {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid #dfe4ea;
+      background: #fff;
+      color: #344054;
+      font: 700 14px var(--font);
+      cursor: pointer;
+    }
+    .delete-dialog-actions .delete-confirm { border-color: #b42318; background: #b42318; color: #fff; }
+    .voice-error { color: #8c2432; font-size: 12px; }
+    .setup-notice, .error-notice {
+      margin: 8px auto; width: fit-content; max-width: 94%;
+      padding: 10px 14px; border-radius: 10px; font-size: 14.5px; text-align: center;
+      background: #fff; border: 1px solid var(--line); box-shadow: 0 3px 12px rgba(16,24,40,.06);
+    }
+    .error-notice { background: #fff5f5; border-color: #f2c2c2; color: #8c2432; }
+
+    /* ---------- composer ---------- */
+    .composer {
+      position: fixed;
+      z-index: 20;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+      background: rgba(255,255,255,.97);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 16px rgba(16,24,40,.06);
+      backdrop-filter: blur(12px);
+    }
+    .composer-row { position: relative; display: flex; align-items: flex-end; gap: 8px; max-width: 900px; margin: 0 auto; }
+    .composer-row.recording { align-items: center; }
+    .input-wrap {
+      flex: 1; min-width: 0;
+      display: flex; align-items: flex-end;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 1px solid #dfe4ea;
+      padding: 2px 6px;
+    }
+    #message-text {
+      flex: 1; min-width: 0;
+      border: 0; outline: 0; resize: none;
+      padding: 9px 8px;
+      min-height: 40px; max-height: 120px;
+      background: transparent; color: var(--fg);
+      font: 400 16.5px/1.45 var(--font);
+    }
+    .round-btn {
+      flex: none;
+      width: 38px; height: 38px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line); border-radius: 50%;
+      background: #fff; color: #475467;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(16,24,40,.08);
+    }
+    .round-btn:active { transform: scale(.94); }
+    .round-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .round-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #record-voice, #send-btn { border-color: transparent; background: #d7ad32; color: #25221a; }
+    #send-btn { background: #263b56; color: #fff; }
+    #record-voice.is-recording {
+      background: #d92d20;
+      color: #fff;
+      animation: recording-pulse 1s ease-in-out infinite;
+    }
+    @keyframes recording-pulse {
+      50% { box-shadow: 0 0 0 7px rgba(217,45,32,.18); }
+    }
+    #send-btn svg { transform: scaleX(-1); }
+    #send-btn.is-empty { opacity: .55; }
+    .rec-bar {
+      flex: 1; min-width: 0;
+      display: flex; align-items: center; gap: 10px;
+      height: 46px; padding: 0 14px;
+      background: #f8fafc; border-radius: 16px; border: 1px solid var(--line);
+    }
+    .rec-dot { width: 11px; height: 11px; border-radius: 50%; background: #d92d20; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+    .rec-clock { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .rec-label { color: var(--muted); font-size: 14px; flex: 1; }
+    .cancel-btn { background: #fff; border: 1px solid var(--line); color: #8c2432; }
+    .voice-status {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 4px);
+      width: min(900px, calc(100% - 16px));
+      transform: translateX(-50%);
+      min-height: 0;
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .voice-status:empty { display: none; }
+    .chat-image-viewer {
+      position: fixed; z-index: 10020; inset: 0;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(0,0,0,.92);
+    }
+    .chat-image-viewer.open { display: flex; }
+    .chat-image-viewer img {
+      max-width: 100%; max-height: calc(100vh - 90px);
+      object-fit: contain; border-radius: 8px;
+    }
+    .chat-image-viewer-actions {
+      display: flex; gap: 10px; margin-top: 12px;
+    }
+    .chat-image-viewer-actions button,
+    .chat-image-viewer-actions a {
+      min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 18px; border: 0; border-radius: 10px;
+      background: #ffc400; color: #1c1a14; text-decoration: none;
+      font: 700 15px "Tajawal","Segoe UI",Tahoma,Arial,sans-serif; cursor: pointer;
+    }
+    #record-voice {
+      width: 34px;
+      height: 34px;
+      order: 1;
+      transition: width .18s ease, background .18s ease;
+    }
+    #record-voice svg { width: 18px; height: 18px; }
+    #record-voice.is-recording {
+      width: 74px;
+      border-radius: 17px;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+    #record-voice.is-recording > svg { display: none; }
+    .voice-record-indicator {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      direction: ltr;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    #record-voice.is-recording .voice-record-indicator { display: flex; }
+    .voice-wave {
+      height: 18px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .voice-wave i {
+      width: 2px;
+      height: 6px;
+      border-radius: 2px;
+      background: currentColor;
+      animation: voice-wave .7s ease-in-out infinite alternate;
+    }
+    .voice-wave i:nth-child(2) { height: 12px; animation-delay: -.35s; }
+    .voice-wave i:nth-child(3) { height: 16px; animation-delay: -.55s; }
+    .voice-wave i:nth-child(4) { height: 9px; animation-delay: -.18s; }
+    @keyframes voice-wave {
+      from { transform: scaleY(.45); }
+      to { transform: scaleY(1); }
+    }
+    #emoji-btn {
+      display: none;
+    }
+    #emoji-btn svg { width: 18px; height: 18px; }
+    .emoji-picker {
+      display: none;
+    }
+    .emoji-picker[hidden] { display: none; }
+    .emoji-option {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      font: 24px/34px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif;
+      cursor: pointer;
+    }
+    .emoji-option:hover,
+    .emoji-option:focus-visible {
+      background: #f3f4f6;
+      outline: none;
+    }
+    #send-btn {
+      width: 34px;
+      height: 34px;
+      order: 4;
+    }
+    #send-btn svg { width: 18px; height: 18px; }
+    .image-actions { display: flex; gap: 6px; align-items: center; }
+
+    /* ---------- bottom nav ---------- */
+    .bottom-nav {
+      flex: none;
+      height: calc(68px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-items: center;
+      padding: 5px max(3px, env(safe-area-inset-left, 0px)) calc(5px + env(safe-area-inset-bottom, 0px));
+      column-gap: 0;
+      direction: ltr;
+      border-top: 1px solid var(--line);
+      background: rgba(255,255,255,.97);
+      box-shadow: 0 -2px 10px rgba(16,24,40,.04);
+    }
+    .bottom-nav__item {
+      min-width: 0; min-height: 44px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      border: 0; border-radius: 12px; background: transparent; color: var(--muted);
+      font: 500 11px/1.2 var(--font); text-decoration: none;
+    }
+    .bottom-nav__item svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .bottom-nav__item.is-selected { background: #f8f2e3; color: #795b15; font-weight: 700; }
+    .bottom-nav__item[href="index.html#home"] { grid-column: 1; }
+    .bottom-nav__item[href="news.html"] { grid-column: 2; }
+    .bottom-nav__item[href="news.html"] { transform: translateX(-5px); }
+    .bottom-nav__item[href="chat.html"] { grid-column: 3; }
+    .bottom-nav__item[href="chat.html"] { transform: translateX(-5px); }
+    .bottom-nav__item[href="archive.html"] { grid-column: 5; }
+    .bottom-nav__item[href="achievements.html"] { grid-column: 6; }
+    .union-eye-nav {
+      position: absolute; z-index: 26; left: 50%; bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+      width: 48px; height: 48px; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 2px solid #fff; border-radius: 50%;
+      background: linear-gradient(145deg, #ffe46a 0%, #ffc400 55%, #efa900 100%);
+      color: var(--bar-ink); box-shadow: 0 6px 18px rgba(28,26,20,.18); text-decoration: none;
+    }
+    .union-eye-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .union-eye-nav span { position: absolute; top: calc(100% + 2px); font: 700 8px/1 var(--font); white-space: nowrap; }
+
+    /* ---------- embed / admin inbox ---------- */
+    body.embed .bottom-nav { display: none; }
+    body.embed .back-link.is-hidden { display: none; }
+    .inbox { display: none !important; }
+    .inbox ul { list-style: none; margin: 0 auto; padding: 0; max-width: 900px; }
+    .thread { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid #f0ede4; background: #fff; text-align: start; cursor: pointer; font-family: var(--font); color: var(--fg); }
+    .thread:active, .thread:hover { background: #f7f8fa; }
+    .thread-av { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 20px var(--font); box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+    .thread-av img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .thread-body { flex: 1; min-width: 0; display: block; }
+    .thread-top, .thread-bot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .thread-top strong { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread-top time { flex: none; font-size: 11.5px; color: var(--muted); }
+    .thread-bot { align-items: center; margin-top: 1px; }
+    .thread-last { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .thread.has-unread .thread-last { color: var(--fg); font-weight: 700; }
+    .thread-badge { flex: none; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: #16a34a; color: #fff; font: 700 12px var(--font); }
+    .inbox-empty { margin: 48px auto; padding: 0 24px; max-width: 320px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.7; }
+  </style>
+  <link rel="stylesheet" href="bottom-nav.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="back-link" id="chat-back" href="index.html#home" aria-label="الرئيسية">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+    </a>
+    <div class="avatar"><img src="images/الاتحاد.png" alt=""></div>
+    <div class="head-text">
+      <strong id="chat-title">الدردشة العامة</strong>
+      <small id="connection-status" role="status" aria-live="polite">جارٍ الاتصال...</small>
+    </div>
+    <span class="online-badge" id="online-badge" title="الموجودون الآن" aria-label="الموجودون الآن"><span class="online-label">الموجودون:</span><span id="online-count">—</span></span>
+    <button class="name-btn" id="name-btn" type="button" aria-label="تعديل بيانات التسجيل" hidden></button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="نوع الدردشة">
+    <button class="tab" id="tab-private" type="button" role="tab" aria-selected="false" data-mode="private">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+      <span id="private-tab-label">مراسلة الاتحاد (خاص)<span class="private-unread-badge" id="private-unread-count" hidden></span></span>
+    </button>
+    <button class="tab is-active" id="tab-public" type="button" role="tab" aria-selected="true" data-mode="public">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 19a6 6 0 0 1 12 0M15 15a5 5 0 0 1 6 4"></path></svg>
+      الدردشة العامة
+    </button>
+  </div>
+  <select id="admin-member-select" hidden aria-hidden="true"></select>
+  <div id="admin-recipient" hidden></div>
+
+  <div class="chat-bg">
+  <div class="inbox" id="inbox" hidden aria-label="المحادثات الخاصة"><ul id="inbox-list"></ul></div>
+  <div class="conversation" id="conversation" aria-label="رسائل الدردشة">
+    <p class="setup-notice" id="setup-notice" hidden></p>
+    <p class="error-notice" id="error-notice" role="alert" hidden></p>
+    <ul class="message-list" id="message-list" aria-live="polite"></ul>
+  </div>
+  </div>
+
+  <form class="composer" id="chat-form" autocomplete="off">
+    <fieldset id="chat-fields" disabled style="border:0;margin:0;padding:0;min-width:0">
+      <div class="composer-row" id="composer-row">
+        <div class="input-wrap" id="input-wrap">
+          <textarea id="message-text" name="message" rows="1" maxlength="500" placeholder="اكتب رسالة" aria-label="رسالتك"></textarea>
+        </div>
+        <div class="rec-bar" id="rec-bar" hidden>
+          <span class="rec-dot"></span>
+          <time class="rec-clock" id="recording-clock">00:00</time>
+          <span class="rec-label">جارٍ التسجيل...</span>
+        </div>
+        <button class="round-btn cancel-btn" id="cancel-voice" type="button" aria-label="إلغاء التسجيل" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+        </button>
+        <button class="round-btn" id="record-voice" type="button" aria-label="تسجيل بصمة صوتية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+          <span class="voice-record-indicator" aria-hidden="true">
+            <span class="voice-wave"><i></i><i></i><i></i><i></i></span>
+            <span class="record-timer" id="record-timer">00:00</span>
+          </span>
+        </button>
+        <button class="round-btn" id="send-btn" type="submit" aria-label="إرسال" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3L3 11.5ZM10.3 13.7 21 3"></path></svg>
+        </button>
+      </div>
+    </fieldset>
+    <p class="voice-status" id="voice-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="delete-dialog-backdrop" id="delete-dialog-backdrop" role="dialog" aria-modal="true" aria-label="تأكيد الحذف" aria-hidden="true">
+    <div class="delete-dialog">
+      <span class="delete-dialog-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 11v6M15 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+      </span>
+      <h3>هل تريد حذف هذه الرسالة؟</h3>
+      <p id="delete-dialog-text">سيتم حذف الرسالة نهائيًا ولا يمكن استعادتها.</p>
+      <div class="delete-dialog-actions">
+        <button type="button" id="delete-dialog-cancel">إلغاء</button>
+        <button type="button" class="delete-confirm" id="delete-dialog-confirm">حذف الرسالة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-image-viewer" id="chat-image-viewer" role="dialog" aria-modal="true" aria-label="عرض الصورة" aria-hidden="true">
+    <img id="chat-image-viewer-image" alt="الصورة المرسلة">
+    <div class="chat-image-viewer-actions">
+      <a id="chat-image-download" href="#" download="chat-image">حفظ الصورة</a>
+      <button type="button" id="chat-image-close">خروج</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <a class="bottom-nav__item" href="index.html#home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"></path></svg>
+      <span>الرئيسية</span>
+    </a>
+    <a class="bottom-nav__item" href="news.html" aria-label="آخر الأخبار">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h14a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2V5ZM8 9h8M8 13h8M8 17h5M4 8H2v10a2 2 0 0 0 2 2"></path></svg>
+      <span>آخر الأخبار</span>
+    </a>
+    <a class="bottom-nav__item is-selected" href="chat.html" aria-label="دردشة" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.3 8.3 0 0 1-4-.9L3 21l1.9-5.5a8.3 8.3 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5Z"></path></svg>
+      <span>دردشة</span>
+    </a>
+    <a class="union-eye-nav" href="union-eye.html" aria-label="عين الاتحاد">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span>عين الاتحاد</span>
+    </a>
+    <a class="bottom-nav__item" href="archive.html" aria-label="الأرشيف">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M9 12h6"></path></svg>
+      <span>الأرشيف</span>
+    </a>
+    <a class="bottom-nav__item" href="achievements.html" aria-label="الإنجازات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"></path></svg>
+      <span>الإنجازات</span>
+    </a>
+  </nav>
+
+  <script src="aws-config.js"></script>
+  <script src="aws-api.js"></script>
+  <script src="popup-announcement.js"></script>
+  <script src="site-content.js"></script>
+  <script src="registration.js"></script>
+  <script src="arabic-speech.js"></script>
+  <script type="module">
+    const isAdminMode = new URLSearchParams(window.location.search).get('admin') === '1';
+    if (!isAdminMode) {
+      try {
+        window.SiteContent.recordVisit();
+      } catch (error) {
+        console.error('Could not record this local visit.', error);
+      }
+    }
+
+    const api = window.UnionAPI || null;
+    const unionConfig = window.UNION_CONFIG || {};
+    const pollMs = Math.max(1000, Number(unionConfig.pollMs) || 3000);
+    const presenceMs = Math.max(10000, Number(unionConfig.presenceMs) || 45000);
+    const publicChatId = typeof unionConfig.chatId === 'string' && unionConfig.chatId ? unionConfig.chatId : 'public';
+    const chatDisplayWindowMs = 3 * 60 * 60 * 1000;
+    const fullRefreshEvery = 10; /* كل 10 دورات استقصاء نعيد تحميل النافذة كاملة لتحديث التفاعلات والحذف */
+    const maxRecordingMs = 60000;
+    const maxAudioBytes = 5 * 1024 * 1024;
+    const adminThreadRefreshMs = 12000;
+    const adminThreadPollLimit = 12;
+    const $ = function (id) { return document.getElementById(id); };
+    const connectionStatus = $('connection-status');
+    const setupNotice = $('setup-notice');
+    const errorNotice = $('error-notice');
+    const chatFields = $('chat-fields');
+    const chatForm = $('chat-form');
+    const messageText = $('message-text');
+    const messageList = $('message-list');
+    const conversation = $('conversation');
+    const recordBtn = $('record-voice');
+    const sendBtn = $('send-btn');
+    const imageViewer = $('chat-image-viewer');
+    const imageViewerImage = $('chat-image-viewer-image');
+    const imageDownload = $('chat-image-download');
+    const imageClose = $('chat-image-close');
+    const cancelBtn = $('cancel-voice');
+    const recBar = $('rec-bar');
+    const inputWrap = $('input-wrap');
+    const recClock = $('recording-clock');
+    const recordTimer = $('record-timer');
+    const voiceStatus = $('voice-status');
+    const onlineCountEl = $('online-count');
+    const deleteDialogBackdrop = $('delete-dialog-backdrop');
+    const deleteDialogTitle = deleteDialogBackdrop.querySelector('h3');
+    const deleteDialogText = $('delete-dialog-text');
+    const deleteDialogConfirm = $('delete-dialog-confirm');
+    const deleteDialogCancel = $('delete-dialog-cancel');
+    let pendingDeleteAction = null;
+    let pendingDeleteTrigger = null;
+
+    function closeDeleteDialog() {
+      if (pendingDeleteTrigger && typeof pendingDeleteTrigger.focus === 'function') {
+        pendingDeleteTrigger.focus();
+      }
+      deleteDialogBackdrop.classList.remove('open');
+      deleteDialogBackdrop.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      pendingDeleteAction = null;
+      pendingDeleteTrigger = null;
+    }
+
+    function openDeleteDialog(message, onConfirm) {
+      pendingDeleteTrigger = document.activeElement;
+      const isAudio = typeof message.audioKey === 'string' && message.audioKey.length > 0;
+      deleteDialogTitle.textContent = isAudio
+        ? 'هل تريد حذف هذه الرسالة الصوتية؟'
+        : 'هل تريد حذف هذه الرسالة؟';
+      deleteDialogText.textContent = isAudio
+        ? 'سيتم حذف البصمة الصوتية نهائيًا ولا يمكن استعادتها.'
+        : 'سيتم حذف الرسالة نهائيًا ولا يمكن استعادتها.';
+      deleteDialogConfirm.textContent = isAudio ? 'حذف البصمة' : 'حذف الرسالة';
+      pendingDeleteAction = onConfirm;
+      deleteDialogBackdrop.classList.add('open');
+      deleteDialogBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      deleteDialogCancel.focus();
+    }
+
+    deleteDialogCancel.addEventListener('click', closeDeleteDialog);
+    deleteDialogConfirm.addEventListener('click', function () {
+      const action = pendingDeleteAction;
+      closeDeleteDialog();
+      if (typeof action === 'function') action();
+    });
+    deleteDialogBackdrop.addEventListener('click', function (event) {
+      if (event.target === deleteDialogBackdrop) closeDeleteDialog();
+    });
+    const tabs = document.querySelectorAll('.tab');
+    const nameBtn = $('name-btn');
+    const defaultHeaderAvatar = 'images/الاتحاد.png';
+    const adminRecipient = $('admin-recipient');
+    const adminMemberSelect = $('admin-member-select');
+    const chatBack = $('chat-back');
+    const chatTitle = $('chat-title');
+    const audioUrlCache = new Map(); /* audioKey -> Promise<url> */
+    const imageUrlCache = new Map(); /* mediaKey -> Promise<url> */
+    const avatarUrlCache = new Map(); /* photoKey -> Promise<url> (صورة المرسل) */
+
+    function microphoneSetupError() {
+      if (!window.isSecureContext) return 'يحتاج الميكروفون إلى اتصال آمن. افتح الموقع عبر HTTPS أو localhost.';
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        return 'لا يستطيع المتصفح الوصول إلى الميكروفون. افتح الموقع عبر HTTPS أو localhost واستخدم متصفحًا حديثًا.';
+      }
+      if (typeof window.MediaRecorder !== 'function') return 'متصفحك لا يدعم تسجيل البصمات الصوتية.';
+      return '';
+    }
+    function microphoneErrorMessage(error) {
+      const errorName = error && error.name;
+      if (errorName === 'NotAllowedError' || errorName === 'PermissionDeniedError' || errorName === 'SecurityError') {
+        return 'لم يُسمح باستخدام الميكروفون. اختر «سماح» في نافذة المتصفح، أو فعّل الميكروفون من إعدادات الموقع ثم أعد المحاولة.';
+      }
+      if (errorName === 'NotFoundError' || errorName === 'DevicesNotFoundError') {
+        return 'لم يتم العثور على ميكروفون. وصّل ميكروفونًا بالجهاز ثم أعد المحاولة.';
+      }
+      if (errorName === 'NotReadableError' || errorName === 'TrackStartError') {
+        return 'الميكروفون مشغول أو يتعذر تشغيله. أغلق التطبيقات الأخرى التي تستخدمه ثم أعد المحاولة.';
+      }
+      if (errorName === 'NotSupportedError') return 'المتصفح لا يدعم صيغة تسجيل الصوت المطلوبة.';
+      return 'تعذر بدء التسجيل. تحقق من توصيل الميكروفون وأذوناته ثم أعد المحاولة.';
+    }
+
+    let displayName = '';
+    let displayColor = '#a06b00';
+    function toTwoPartName(value) {
+      const parts = String(value || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+      return parts.length >= 2 ? parts[0] + ' ' + parts[parts.length - 1] : (parts[0] || '');
+    }
+    function applyProfile(profile) {
+      if (!profile || typeof profile.name !== 'string') {
+        displayName = '';
+        displayColor = '#a06b00';
+        nameBtn.hidden = true;
+        return;
+      }
+      displayName = toTwoPartName(profile.name);
+      displayColor = typeof profile.color === 'string' && /^#[0-9a-f]{6}$/i.test(profile.color)
+        ? profile.color
+        : '#a06b00';
+      nameBtn.textContent = displayName;
+      nameBtn.style.color = displayColor;
+      nameBtn.hidden = false;
+    }
+    function askName() {
+      if (typeof window.requireSiteProfile === 'function' && !window.requireSiteProfile()) return;
+      if (typeof window.openSiteProfile === 'function') window.openSiteProfile();
+    }
+    function openChatImage(src) {
+      imageViewerImage.src = src;
+      imageDownload.href = src;
+      imageDownload.download = 'chat-image-' + Date.now() + '.jpg';
+      imageViewer.classList.add('open');
+      imageViewer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeChatImage() {
+      imageViewer.classList.remove('open');
+      imageViewer.setAttribute('aria-hidden', 'true');
+      imageViewerImage.removeAttribute('src');
+      document.body.style.overflow = '';
+    }
+    imageClose.addEventListener('click', closeChatImage);
+    imageViewer.addEventListener('click', function (event) {
+      if (event.target === imageViewer) closeChatImage();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeChatImage();
+    });
+    document.addEventListener('click', function (event) {
+      if (event.target.closest('.message-emoji-picker, .message-emoji-button')) return;
+      closeEmojiPickers(null);
+    });
+    const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+    if (isEmbed) document.body.classList.add('embed');
+
+    const adminThreadsKey = 'union-admin-threads-v2';
+    const memberReadKey = 'union-private-read-v2';
+    function loadAdminThreads() {
+      try { return JSON.parse(localStorage.getItem(adminThreadsKey)) || {}; } catch (e) { return {}; }
+    }
+    function saveAdminThreads(map) {
+      try { localStorage.setItem(adminThreadsKey, JSON.stringify(map)); } catch (e) { console.error(e); }
+    }
+    function loadMemberReadAt() {
+      try { return Number(localStorage.getItem(memberReadKey)) || 0; } catch (e) { return 0; }
+    }
+    function saveMemberReadAt(ts) {
+      try { localStorage.setItem(memberReadKey, String(ts)); } catch (e) { console.error(e); }
+    }
+
+    const avatarColors = ['#7c3aed', '#db2777', '#0891b2', '#ea580c', '#16a34a', '#2563eb', '#c026d3', '#ca8a04'];
+    function colorFor(name) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0; return avatarColors[h % avatarColors.length]; }
+    function validMessageAvatar(avatar) {
+      return typeof avatar === 'string'
+        && avatar.indexOf('data:image/jpeg;base64,') === 0
+        && avatar.length <= 12000;
+    }
+    function validHttpUrl(url) {
+      if (typeof url !== 'string' || url.length > 2048) return false;
+      return /^https:\/\//.test(url);
+    }
+    function currentMessageProfileInfo() {
+      const profile = isAdminMode ? null : window.siteUserProfile;
+      return {
+        profession: profile && typeof profile.profession === 'string' ? profile.profession.slice(0, 50) : '',
+        province: profile && typeof profile.province === 'string' ? profile.province.slice(0, 40) : ''
+      };
+    }
+    function myAvatarKey() {
+      const profile = window.siteUserProfile;
+      return !isAdminMode && profile && typeof profile.photoKey === 'string' ? profile.photoKey : '';
+    }
+    function createSenderHeader(message, currentProfile) {
+      const sender = document.createElement('span');
+      sender.className = 'sender';
+      // أولوية الصورة: مفتاح S3 في الرسالة نفسها (يظهر لدى الجميع)
+      const senderPhotoKey = typeof message.photoKey === 'string' ? message.photoKey : '';
+      const avatarSource = validMessageAvatar(message.avatar)
+        ? message.avatar
+        : currentProfile && validHttpUrl(currentProfile.photoUrl)
+          ? currentProfile.photoUrl
+          : currentProfile && validMessageAvatar(currentProfile.avatar)
+            ? currentProfile.avatar
+            : '';
+      const profession = typeof message.profession === 'string'
+        ? message.profession.slice(0, 50)
+        : currentProfile && typeof currentProfile.profession === 'string' ? currentProfile.profession.slice(0, 50) : '';
+      const province = typeof message.province === 'string'
+        ? message.province.slice(0, 40)
+        : currentProfile && typeof currentProfile.province === 'string' ? currentProfile.province.slice(0, 40) : '';
+      let avatar;
+      if (message.uid === 'union') {
+        avatar = document.createElement('img');
+        avatar.src = defaultHeaderAvatar;
+        avatar.alt = '';
+        avatar.className = 'sender-avatar sender-avatar-union';
+      } else if (senderPhotoKey) {
+        // صورة المرسل من S3 — تُحمّل لاحقًا وتبقى الحرف الأول بديلًا مؤقتًا
+        avatar = document.createElement('img');
+        avatar.src = 'images/union-photo.png';
+        avatar.alt = '';
+        avatar.className = 'sender-avatar';
+        resolveMediaUrl(senderPhotoKey, avatarUrlCache).then(function (url) {
+          if (avatar.isConnected) avatar.src = url;
+        }).catch(function () { /* يبقى البديل */ });
+      } else if (avatarSource) {
+        avatar = document.createElement('img');
+        avatar.src = avatarSource;
+        avatar.alt = '';
+        avatar.className = 'sender-avatar';
+      } else {
+        avatar = document.createElement('span');
+        avatar.className = 'sender-avatar sender-avatar-placeholder';
+        avatar.textContent = message.name.trim().charAt(0) || '?';
+        avatar.setAttribute('aria-hidden', 'true');
+      }
+      sender.appendChild(avatar);
+      const info = document.createElement('span');
+      info.className = 'sender-info';
+      const name = document.createElement('span');
+      name.className = 'sender-name';
+      name.textContent = message.name;
+      info.appendChild(name);
+      if (profession || province) {
+        const detail = document.createElement('span');
+        detail.className = 'sender-details';
+        if (profession) {
+          const professionText = document.createElement('span');
+          professionText.textContent = profession;
+          detail.appendChild(professionText);
+        }
+        if (province) {
+          if (profession) detail.appendChild(document.createTextNode(' • '));
+          const provinceText = document.createElement('span');
+          provinceText.textContent = province;
+          detail.appendChild(provinceText);
+        }
+        info.appendChild(detail);
+      }
+      sender.appendChild(info);
+      return sender;
+    }
+    const chatLocale = document.documentElement.lang === 'ckb-Arab-IQ'
+      ? 'ckb-IQ'
+      : document.documentElement.lang === 'en' ? 'en-GB' : 'ar-IQ';
+    const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    const dayFmt = new Intl.DateTimeFormat(chatLocale, { weekday: 'long', day: 'numeric', month: 'long' });
+    function dayLabel(ts) {
+      const d = new Date(ts);
+      const now = new Date();
+      const startOf = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+      const diff = Math.round((startOf(now) - startOf(d)) / 86400000);
+      if (diff === 0) return 'اليوم';
+      if (diff === 1) return 'أمس';
+      return dayFmt.format(d);
+    }
+
+    if (isAdminMode) {
+      displayName = 'اتحاد العاملين';
+      displayColor = '#1c1a14';
+      chatBack.href = (window.location.pathname && window.location.pathname.indexOf('/admin-panel') !== -1) ? '../admin-panel/' : 'admin.html';
+      chatBack.setAttribute('aria-label', 'لوحة الإدارة');
+      if (isEmbed) chatBack.classList.add('is-hidden');
+      chatTitle.textContent = 'الدردشة — وضع الإدارة';
+      $('private-tab-label').textContent = 'الرسائل الخاصة';
+      nameBtn.hidden = true;
+      adminRecipient.hidden = true;
+    } else {
+      applyProfile(window.siteUserProfile);
+      window.addEventListener('site-profile-updated', function (event) {
+        applyProfile(event.detail);
+        messageText.focus();
+      });
+      nameBtn.addEventListener('click', askName);
+    }
+
+    function showError(message, error) {
+      errorNotice.textContent = message;
+      errorNotice.hidden = false;
+      if (error) console.error('Public chat error', error);
+    }
+    function apiErrorText(error) {
+      const status = error && error.status;
+      if (status === 403) return 'تحقق من صلاحيات الخدمة الخلفية.';
+      if (status === 429) return 'الطلبات كثيرة؛ انتظر لحظة ثم أعد المحاولة.';
+      if (!navigator.onLine) return 'تحقق من اتصال الإنترنت.';
+      return error && error.message ? error.message : 'تعذر الاتصال بالخدمة الخلفية.';
+    }
+
+    let recordingInProgress = false;
+    function updateButtons() {
+      const hasText = messageText.value.trim().length > 0;
+      const hasContent = hasText;
+      sendBtn.hidden = !(hasContent || recordingInProgress);
+      sendBtn.disabled = false;
+      recordBtn.hidden = false;
+      sendBtn.classList.toggle('is-empty', !hasContent && !recordingInProgress);
+    }
+    function autoGrow() {
+      messageText.style.height = 'auto';
+      messageText.style.height = Math.min(messageText.scrollHeight, 120) + 'px';
+    }
+    messageText.addEventListener('input', function () { autoGrow(); updateButtons(); });
+    messageText.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    updateButtons();
+
+    function scrollBottom() { conversation.scrollTop = conversation.scrollHeight; }
+
+    function formatVoiceTime(seconds) {
+      const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+      return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
+    }
+
+    function createVoicePlayer(item, audio, recordedDurationMs) {
+      const player = document.createElement('div');
+      player.className = 'voice-player';
+
+      const playButton = document.createElement('button');
+      playButton.type = 'button';
+      playButton.className = 'voice-play';
+      playButton.setAttribute('aria-label', 'تشغيل البصمة');
+      playButton.disabled = true;
+      playButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>';
+
+      const track = document.createElement('div');
+      track.className = 'voice-wave-track';
+      track.setAttribute('role', 'slider');
+      track.setAttribute('aria-label', 'موضع تشغيل البصمة');
+      track.setAttribute('aria-valuemin', '0');
+      track.setAttribute('aria-valuemax', '100');
+      track.setAttribute('aria-valuenow', '0');
+
+      const heights = [8,14,20,11,26,17,31,22,13,28,34,19,25,12,30,21,16,33,24,10,27,18,32,20,14,29,23,17,35,21,12,26,16,22,30,18];
+      const bars = heights.map(function (height) {
+        const bar = document.createElement('i');
+        bar.style.height = height + 'px';
+        track.appendChild(bar);
+        return bar;
+      });
+
+      const time = document.createElement('time');
+      time.className = 'voice-time';
+      time.textContent = formatVoiceTime((recordedDurationMs || 0) / 1000);
+
+      player.appendChild(playButton);
+      player.appendChild(track);
+      player.appendChild(time);
+      audio.style.display = 'none';
+      player.appendChild(audio);
+      item.appendChild(player);
+
+      let isSeeking = false;
+      let playbackError = null;
+
+      function showPlaybackError(error) {
+        if (!playbackError) {
+          playbackError = document.createElement('small');
+          playbackError.className = 'voice-error';
+          player.insertAdjacentElement('afterend', playbackError);
+        }
+        playbackError.textContent = 'تعذر تشغيل البصمة الصوتية. تحقق من اتصال الإنترنت وصيغة الصوت.';
+        if (error) console.error('Voice playback failed.', error);
+      }
+
+      function setPlayIcon(play) {
+        playButton.innerHTML = play
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>';
+        playButton.setAttribute('aria-label', play ? 'تشغيل البصمة' : 'إيقاف البصمة مؤقتًا');
+      }
+
+      function updateProgress() {
+        const duration = Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : (recordedDurationMs / 1000);
+        const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+        const ratio = duration > 0 ? Math.min(1, current / duration) : 0;
+        bars.forEach(function (bar, index) {
+          bar.classList.toggle('is-played', index / bars.length <= ratio);
+        });
+        track.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+        time.textContent = formatVoiceTime(duration - current);
+      }
+
+      function seekAtClientX(clientX) {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const duration = Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : (recordedDurationMs / 1000);
+        if (duration > 0) audio.currentTime = ratio * duration;
+        updateProgress();
+      }
+
+      playButton.addEventListener('click', function (event) {
+        event.stopPropagation();
+        if (audio.paused) {
+          document.querySelectorAll('.voice-player audio').forEach(function (other) {
+            if (other !== audio) other.pause();
+          });
+          audio.play().catch(showPlaybackError);
+        } else {
+          audio.pause();
+        }
+      });
+      track.addEventListener('pointerdown', function (event) {
+        event.stopPropagation();
+        isSeeking = true;
+        track.setPointerCapture(event.pointerId);
+        seekAtClientX(event.clientX);
+      });
+      track.addEventListener('pointermove', function (event) {
+        if (isSeeking) seekAtClientX(event.clientX);
+      });
+      track.addEventListener('pointerup', function (event) {
+        isSeeking = false;
+        if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
+      });
+      audio.addEventListener('play', function () {
+        item.classList.add('is-playing-voice');
+        setPlayIcon(false);
+      });
+      audio.addEventListener('pause', function () {
+        item.classList.remove('is-playing-voice');
+        setPlayIcon(true);
+      });
+      audio.addEventListener('ended', function () {
+        item.classList.remove('is-playing-voice');
+        setPlayIcon(true);
+        updateProgress();
+      });
+      audio.addEventListener('loadedmetadata', updateProgress);
+      audio.addEventListener('timeupdate', updateProgress);
+      audio.addEventListener('durationchange', updateProgress);
+      audio.addEventListener('error', function () { showPlaybackError(audio.error); });
+      updateProgress();
+    }
+
+    const actionIconShapes = {
+      speak: [['path', { d: 'M4 10v4h3l4 3V7l-4 3H4Z' }], ['path', { d: 'M15 9a5 5 0 0 1 0 6M17.5 6.5a9 9 0 0 1 0 11' }]],
+      delete: [['path', { d: 'M4 7h16M9 11v6M15 11v6M6 7l1 13h10l1-13M9 7V4h6v3' }]],
+      smile: [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M8.5 14.2a4.5 4.5 0 0 0 7 0M9 9.6h.01M15 9.6h.01' }]]
+    };
+    function appendActionIcon(button, name) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.classList.add('message-action-icon');
+      actionIconShapes[name].forEach(function (shape) {
+        const element = document.createElementNS('http://www.w3.org/2000/svg', shape[0]);
+        Object.keys(shape[1]).forEach(function (attribute) {
+          element.setAttribute(attribute, shape[1][attribute]);
+        });
+        svg.appendChild(element);
+      });
+      button.appendChild(svg);
+    }
+    function speakMessage(text, status) {
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.textContent = 'جارٍ تجهيز القراءة الصوتية...';
+      window.UnionArabicSpeech.speak(text, {
+        onStart: function () {
+          if (status.isConnected) status.textContent = 'جارٍ قراءة الرسالة بصوت عربي...';
+        },
+        onEnd: function () {
+          if (status.isConnected) status.textContent = '';
+        },
+        onError: function (code, error) {
+          if (!status.isConnected) return;
+          status.textContent = code === 'arabic-voice-unavailable'
+            ? 'لا يتوفر محرك صوت عربي. فعّل أو ثبّت صوتًا عربيًا في إعدادات الجهاز.'
+            : code === 'speech-unsupported'
+              ? 'القراءة الصوتية غير مدعومة في هذا المتصفح.'
+              : code === 'speech-start-timeout'
+                ? 'لم يبدأ الصوت. تحقق من تفعيل محرك النطق العربي في الجهاز.'
+              : 'تعذر تشغيل الصوت.';
+          if (error) console.error('Could not read the chat message aloud.', error);
+        }
+      });
+    }
+    function twemojiSrc(emoji) {
+      const cps = Array.from(emoji).map(function (c) { return c.codePointAt(0).toString(16); })
+        .filter(function (cp) { return cp !== 'fe0f'; });
+      return 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/' + cps.join('-') + '.svg';
+    }
+    function createEmojiImage(emoji, className) {
+      const image = document.createElement('img');
+      image.className = className;
+      image.src = twemojiSrc(emoji);
+      image.alt = emoji;
+      image.loading = 'lazy';
+      image.draggable = false;
+      image.addEventListener('error', function () {
+        const fallback = document.createElement('span');
+        fallback.className = className + ' is-text';
+        fallback.textContent = emoji;
+        if (image.parentNode) image.parentNode.replaceChild(fallback, image);
+      }, { once: true });
+      return image;
+    }
+    function closeEmojiPickers(except) {
+      document.querySelectorAll('.message-emoji-picker:not([hidden])').forEach(function (picker) {
+        if (picker === except) return;
+        picker.hidden = true;
+        const button = picker.parentNode && picker.parentNode.querySelector('.message-emoji-button');
+        if (button) button.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    /* ---------- reactions (UnionAPI: like, heart, laugh, sad, fire) ---------- */
+    const reactionKeys = [
+      { key: 'like', emoji: '👍', label: 'إعجاب' },
+      { key: 'heart', emoji: '❤️', label: 'محبة' },
+      { key: 'laugh', emoji: '😂', label: 'ضحك' },
+      { key: 'sad', emoji: '😢', label: 'حزن' },
+      { key: 'fire', emoji: '🔥', label: 'حماس' }
+    ];
+    const reactionByKey = {};
+    reactionKeys.forEach(function (r) { reactionByKey[r.key] = r; });
+    const uidNames = new Map();
+    let reactionDialog = null;
+    function reactionPersonName(uid, myUid) {
+      if (uid === myUid) return (displayName || 'أنت') + ' (أنت)';
+      if (uid === 'union') return 'اتحاد العاملين';
+      return uidNames.get(uid) || 'مستخدم';
+    }
+    function reactionLists(message) {
+      const reactions = message && message.reactions;
+      return reactions && typeof reactions === 'object' && !Array.isArray(reactions) ? reactions : {};
+    }
+    function uidsFor(reactions, key) {
+      const value = reactions[key];
+      if (Array.isArray(value)) return value.filter(function (u) { return typeof u === 'string'; });
+      if (value && typeof value === 'object') {
+        return Object.keys(value).filter(function (uid) { return !!value[uid]; });
+      }
+      return [];
+    }
+    function showReactionPeople(emoji, uids, myUid) {
+      if (!reactionDialog) {
+        reactionDialog = document.createElement('div');
+        reactionDialog.className = 'reaction-people-backdrop';
+        reactionDialog.addEventListener('click', function (event) {
+          if (event.target === reactionDialog || event.target.closest('.reaction-people-close')) {
+            reactionDialog.classList.remove('open');
+          }
+        });
+        document.body.appendChild(reactionDialog);
+      }
+      reactionDialog.replaceChildren();
+      const box = document.createElement('div');
+      box.className = 'reaction-people';
+      const head = document.createElement('div');
+      head.className = 'reaction-people-head';
+      head.appendChild(createEmojiImage(emoji, 'reaction-chip-emoji'));
+      const title = document.createElement('strong');
+      title.textContent = 'التفاعلات (' + uids.length + ')';
+      head.appendChild(title);
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'reaction-people-close';
+      close.setAttribute('aria-label', 'إغلاق');
+      close.textContent = '×';
+      head.appendChild(close);
+      box.appendChild(head);
+      const list = document.createElement('ul');
+      uids.forEach(function (uid) {
+        const li = document.createElement('li');
+        li.textContent = reactionPersonName(uid, myUid);
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+      reactionDialog.appendChild(box);
+      reactionDialog.classList.add('open');
+    }
+
+    function appendMessageActions(item, message, myUid, onReact, onDelete, canDelete, canReact) {
+      if (message.uid && message.name) uidNames.set(message.uid, message.name);
+      const status = document.createElement('small');
+      status.className = 'message-action-status';
+
+      const reactions = reactionLists(message);
+      const chips = [];
+      reactionKeys.forEach(function (r) {
+        const uids = uidsFor(reactions, r.key);
+        if (!uids.length) return;
+        chips.push({
+          key: r.key,
+          emoji: r.emoji,
+          count: uids.length,
+          mine: uids.indexOf(myUid) !== -1,
+          uids: uids
+        });
+      });
+      if (chips.length) {
+        const totalReactionCount = chips.reduce(function (total, chip) { return total + chip.count; }, 0);
+        const row = document.createElement('div');
+        row.className = 'message-reactions-row';
+        chips.forEach(function (chip) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'reaction-chip' + (chip.mine ? ' is-mine' : '');
+          button.setAttribute('aria-pressed', chip.mine ? 'true' : 'false');
+          button.setAttribute('aria-label', chip.emoji + ' ' + chip.count);
+          button.appendChild(createEmojiImage(chip.emoji, 'reaction-chip-emoji'));
+          const count = document.createElement('span');
+          count.className = 'reaction-chip-count';
+          count.textContent = String(chip.count);
+          button.appendChild(count);
+          button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            showReactionPeople(chip.emoji, chip.uids, myUid);
+          });
+          row.appendChild(button);
+        });
+        const totalBadge = document.createElement('span');
+        totalBadge.className = 'reaction-total-count';
+        totalBadge.textContent = String(totalReactionCount);
+        totalBadge.title = 'إجمالي التفاعلات';
+        totalBadge.setAttribute('aria-label', 'إجمالي التفاعلات: ' + totalReactionCount);
+        row.appendChild(totalBadge);
+        item.appendChild(row);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'message-actions';
+      if (canReact) {
+        const emojiButton = document.createElement('button');
+        emojiButton.type = 'button';
+        emojiButton.className = 'message-action message-emoji-button';
+        appendActionIcon(emojiButton, 'smile');
+        emojiButton.setAttribute('aria-label', 'إضافة تفاعل');
+        emojiButton.setAttribute('aria-expanded', 'false');
+        emojiButton.title = 'إضافة تفاعل';
+
+        const emojiPicker = document.createElement('div');
+        emojiPicker.className = 'message-emoji-picker';
+        emojiPicker.setAttribute('role', 'dialog');
+        emojiPicker.setAttribute('aria-label', 'اختر تفاعلاً');
+        emojiPicker.hidden = true;
+        reactionKeys.forEach(function (r) {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'message-emoji-option';
+          option.setAttribute('aria-label', 'تفاعل ' + r.label);
+          option.appendChild(createEmojiImage(r.emoji, 'message-emoji-img'));
+          option.addEventListener('click', function (event) {
+            event.stopPropagation();
+            emojiPicker.hidden = true;
+            emojiButton.setAttribute('aria-expanded', 'false');
+            onReact(r.key, status);
+          });
+          emojiPicker.appendChild(option);
+        });
+        function togglePicker() {
+          closeEmojiPickers(emojiPicker);
+          emojiPicker.hidden = !emojiPicker.hidden;
+          emojiButton.setAttribute('aria-expanded', emojiPicker.hidden ? 'false' : 'true');
+          if (emojiPicker.hidden) return;
+          const box = conversation.getBoundingClientRect();
+          const rect = item.getBoundingClientRect();
+          emojiPicker.classList.toggle('is-below', rect.top - box.top < 150);
+        }
+        emojiButton.addEventListener('click', function (event) {
+          event.stopPropagation();
+          togglePicker();
+        });
+        item.addEventListener('dblclick', function (event) {
+          if (event.target.closest('.message-actions, .message-reactions-row, .voice-player, img')) return;
+          item.classList.add('show-actions');
+          togglePicker();
+        });
+        actions.appendChild(emojiButton);
+        item.appendChild(emojiPicker);
+      }
+      if (typeof message.text === 'string' && message.text.trim()) {
+        const speakButton = document.createElement('button');
+        speakButton.type = 'button';
+        speakButton.className = 'message-action message-speak';
+        appendActionIcon(speakButton, 'speak');
+        speakButton.setAttribute('aria-label', 'قراءة الرسالة بصوت');
+        speakButton.title = 'قراءة الرسالة بصوت';
+        speakButton.addEventListener('click', function () {
+          speakMessage(message.text, status);
+        });
+        actions.appendChild(speakButton);
+      }
+      if (canDelete) {
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'message-action message-delete';
+        appendActionIcon(deleteButton, 'delete');
+        deleteButton.setAttribute('aria-label', 'حذف الرسالة');
+        deleteButton.title = 'حذف الرسالة';
+        deleteButton.addEventListener('click', function () {
+          openDeleteDialog(message, function () {
+            onDelete(status);
+          });
+        });
+        actions.appendChild(deleteButton);
+      }
+      item.appendChild(actions);
+      item.appendChild(status);
+      item.addEventListener('click', function (event) {
+        if (event.target.closest('.message-actions, .message-reactions-row, .voice-player, img, audio')) return;
+        const open = item.classList.contains('show-actions');
+        document.querySelectorAll('.message.show-actions').forEach(function (el) { el.classList.remove('show-actions'); });
+        closeEmojiPickers(null);
+        if (!open) item.classList.add('show-actions');
+      });
+    }
+
+    /* ==================================================================
+       AWS backend (UnionAPI) — polling chat
+       ================================================================== */
+    if (!api || !api.uid || typeof api.fetchMessages !== 'function') {
+      connectionStatus.textContent = 'غير متصل';
+      setupNotice.textContent = 'لم يتم تحميل واجهة الخدمة الخلفية (aws-api.js). تعذر تشغيل الدردشة.';
+      setupNotice.hidden = false;
+    } else {
+      const myRealUid = api.uid;
+      const mySendUid = isAdminMode ? 'union' : myRealUid;
+      let mode = 'public';
+      let adminThreadUid = '';
+      let adminThreadName = '';
+      const loadedMessages = new Map(); /* messageId -> normalized message */
+      let lastMessageAt = 0;
+      let pollCount = 0;
+      let onlineNow = null;
+      let connected = false;
+      let privateUnreadCount = 0;
+      let memberReadAt = isAdminMode ? 0 : loadMemberReadAt();
+      let adminThreads = isAdminMode ? loadAdminThreads() : {};
+
+      function pairWithUnion(otherUid) {
+        return api.pairChatId(isAdminMode ? 'union' : otherUid, isAdminMode ? otherUid : 'union');
+      }
+      function currentChatId() {
+        if (mode !== 'private') return publicChatId;
+        if (isAdminMode) return adminThreadUid ? pairWithUnion(adminThreadUid) : '';
+        return pairWithUnion(myRealUid);
+      }
+      function memberPrivateChatId() {
+        return api.pairChatId(myRealUid, 'union');
+      }
+
+      function normalizeMessage(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const createdAt = Number(raw.createdAt) || 0;
+        return {
+          messageId: String(raw.messageId || raw.id || ''),
+          createdAt: createdAt,
+          uid: typeof raw.uid === 'string' ? raw.uid : '',
+          name: typeof raw.name === 'string' && raw.name.trim() ? raw.name : 'مستخدم',
+          text: typeof raw.text === 'string' ? raw.text : '',
+          audioKey: typeof raw.audioKey === 'string' ? raw.audioKey : '',
+          photoUrl: typeof raw.photoUrl === 'string' ? raw.photoUrl : '',
+          photoKey: typeof raw.photoKey === 'string' ? raw.photoKey : '',
+          durationMs: Number(raw.durationMs) || 0,
+          color: typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color : '',
+          profession: typeof raw.profession === 'string' ? raw.profession.slice(0, 50) : '',
+          province: typeof raw.province === 'string' ? raw.province.slice(0, 40) : '',
+          avatar: typeof raw.avatar === 'string' ? raw.avatar : '',
+          reactions: raw.reactions && typeof raw.reactions === 'object' ? raw.reactions : {},
+          deleted: raw.deleted === true
+        };
+      }
+
+      function renderStatus() {
+        if (!connected) { connectionStatus.textContent = 'جارٍ الاتصال...'; return; }
+        connectionStatus.textContent = mode === 'private'
+          ? (isAdminMode ? 'محادثة خاصة مع ' + (adminThreadName || 'عضو') : 'محادثة خاصة بينك وبين الاتحاد')
+          : 'دردشة عامة مفتوحة للجميع';
+        onlineCountEl.textContent = onlineNow === null ? '—' : String(onlineNow);
+      }
+
+      function getOrderedLoadedMessages() {
+        return Array.from(loadedMessages.values()).sort(function (a, b) {
+          const timeDifference = a.createdAt - b.createdAt;
+          if (timeDifference) return timeDifference;
+          return a.messageId < b.messageId ? -1 : 1;
+        });
+      }
+
+      function resolveMediaUrl(key, cache) {
+        let req = cache.get(key);
+        if (!req) {
+          req = api.mediaUrl(key);
+          cache.set(key, req);
+          req.catch(function () { cache.delete(key); });
+        }
+        return req;
+      }
+
+      function renderLoadedMessages(preserveAnchor) {
+        const previousHeight = conversation.scrollHeight;
+        const previousTop = conversation.scrollTop;
+        const nearBottom = conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight < 140;
+        messageList.replaceChildren();
+        let lastDay = '';
+        const orderedMessages = getOrderedLoadedMessages();
+        let latestIncomingAt = 0;
+        orderedMessages.forEach(function (message) {
+          if (message.deleted) return;
+          if (typeof message.name !== 'string' || !message.name) return;
+          if (!isAdminMode && mode === 'private' && message.uid === 'union') {
+            latestIncomingAt = Math.max(latestIncomingAt, message.createdAt);
+          }
+          const hasText = typeof message.text === 'string' && message.text.length > 0;
+          const hasAudio = typeof message.audioKey === 'string' && message.audioKey.length > 0;
+          const hasImage = typeof message.photoUrl === 'string' && message.photoUrl.length > 0;
+          if (!hasText && !hasAudio && !hasImage) return;
+
+          const label = dayLabel(message.createdAt || Date.now());
+          if (label !== lastDay) {
+            lastDay = label;
+            const sep = document.createElement('li');
+            sep.className = 'day-sep';
+            sep.textContent = label;
+            messageList.appendChild(sep);
+          }
+
+          const mine = message.uid === mySendUid;
+          const item = document.createElement('li');
+          item.className = 'message ' + (mine ? 'mine' : 'other');
+          const userColor = message.color || (message.uid === 'union' ? '#1c1a14' : colorFor(message.name));
+          item.style.setProperty('--user-color', userColor);
+          item.appendChild(createSenderHeader(
+            message,
+            !isAdminMode && message.uid === myRealUid ? window.siteUserProfile : null
+          ));
+          if (hasText) {
+            const text = document.createElement('p');
+            text.textContent = message.text;
+            item.appendChild(text);
+          }
+          if (hasImage) {
+            const image = document.createElement('img');
+            image.alt = 'صورة مرسلة في الدردشة';
+            image.style.cssText = 'display:block;max-width:min(280px,70vw);max-height:260px;border-radius:10px;object-fit:cover;';
+            image.style.cursor = 'zoom-in';
+            if (message.photoUrl.indexOf('data:') === 0 || validHttpUrl(message.photoUrl)) {
+              image.src = message.photoUrl;
+              image.addEventListener('click', function () { openChatImage(message.photoUrl); });
+            } else {
+              image.src = 'images/union-photo.png';
+              resolveMediaUrl(message.photoUrl, imageUrlCache).then(function (url) {
+                if (!image.isConnected) return;
+                image.src = url;
+                image.addEventListener('click', function () { openChatImage(url); });
+              }).catch(function () {
+                if (!image.isConnected) return;
+                const err = document.createElement('small');
+                err.className = 'voice-error';
+                err.textContent = 'تعذر تحميل الصورة.';
+                image.insertAdjacentElement('afterend', err);
+              });
+            }
+            item.appendChild(image);
+          }
+          if (hasAudio) {
+            const audio = document.createElement('audio');
+            audio.preload = 'metadata';
+            audio.controls = false;
+            resolveMediaUrl(message.audioKey, audioUrlCache).then(function (url) {
+              if (!audio.isConnected) return;
+              const extension = message.audioKey.split('.').pop().toLowerCase();
+              const mimeTypes = {
+                weba: 'audio/webm',
+                webm: 'audio/webm',
+                m4a: 'audio/mp4',
+                ogg: 'audio/ogg',
+                mp3: 'audio/mpeg'
+              };
+              const source = document.createElement('source');
+              source.src = url;
+              if (mimeTypes[extension]) source.type = mimeTypes[extension];
+              audio.appendChild(source);
+              audio.load();
+              const playButton = audio.parentElement.querySelector('.voice-play');
+              if (playButton) playButton.disabled = false;
+            }).catch(function () {
+              if (audio.isConnected) {
+                const err = document.createElement('small');
+                err.className = 'voice-error';
+                err.textContent = 'تعذر تحميل البصمة الصوتية.';
+                audio.insertAdjacentElement('afterend', err);
+              }
+            });
+            createVoicePlayer(item, audio, message.durationMs);
+          }
+          appendMessageActions(item, message, mySendUid, function (reactionKey, status) {
+            api.react(currentChatId(), message.messageId, reactionKey).then(function (result) {
+              if (result && result.reactions && typeof result.reactions === 'object') {
+                message.reactions = result.reactions;
+              }
+              renderLoadedMessages(false);
+            }).catch(function (error) {
+              if (status.isConnected) status.textContent = 'تعذر حفظ التفاعل.';
+              showError('تعذر حفظ التفاعل: ' + apiErrorText(error), error);
+            });
+          }, function (status) {
+            api.deleteMessage(currentChatId(), message.messageId).then(function () {
+              loadedMessages.delete(message.messageId);
+              renderLoadedMessages(false);
+            }).catch(function (error) {
+              status.textContent = 'تعذر حذف الرسالة.';
+              showError('تعذر حذف الرسالة: ' + apiErrorText(error), error);
+            });
+          }, isAdminMode || message.uid === myRealUid, true);
+          const meta = document.createElement('time');
+          meta.className = 'meta';
+          if (message.createdAt) {
+            meta.dateTime = new Date(message.createdAt).toISOString();
+            meta.textContent = timeFmt.format(message.createdAt);
+          }
+          item.appendChild(meta);
+          messageList.appendChild(item);
+        });
+        if (!isAdminMode && mode === 'private' && latestIncomingAt > memberReadAt) {
+          memberReadAt = latestIncomingAt;
+          saveMemberReadAt(memberReadAt);
+          renderPrivateUnread();
+        }
+        if (preserveAnchor) {
+          conversation.scrollTop = previousTop + conversation.scrollHeight - previousHeight;
+        } else if (nearBottom || !conversation.dataset.loaded) {
+          scrollBottom();
+        } else {
+          conversation.scrollTop = previousTop;
+        }
+        conversation.dataset.loaded = '1';
+      }
+
+      /* ---------- member private unread badge ---------- */
+      const privateUnreadBadge = $('private-unread-count');
+      function renderPrivateUnread() {
+        if (isAdminMode) {
+          const total = Object.keys(adminThreads).reduce(function (sum, uid) {
+            return sum + (adminThreads[uid] && adminThreads[uid].unread ? Number(adminThreads[uid].unread) || 0 : 0);
+          }, 0);
+          privateUnreadBadge.textContent = total > 99 ? '99+' : String(total);
+          privateUnreadBadge.hidden = total === 0;
+          return;
+        }
+        privateUnreadBadge.textContent = privateUnreadCount > 99 ? '99+' : String(privateUnreadCount);
+        privateUnreadBadge.hidden = privateUnreadCount === 0;
+      }
+
+      /* ---------- admin inbox ---------- */
+      function renderAdminInbox(presenceUsers) {
+        const inbox = $('inbox');
+        const list = $('inbox-list');
+        const threads = {};
+        Object.keys(adminThreads).forEach(function (uid) {
+          threads[uid] = adminThreads[uid];
+        });
+        (presenceUsers || []).forEach(function (user) {
+          if (!user || !user.uid || user.uid === myRealUid) return;
+          if (!threads[user.uid]) {
+            threads[user.uid] = {
+              name: user.name || 'مستخدم',
+              lastAt: 0,
+              lastText: '',
+              lastReadAt: 0,
+              unread: 0,
+              online: true,
+              photoKey: user.photoKey || ''
+            };
+          } else {
+            threads[user.uid].online = true;
+            if (user.photoKey) threads[user.uid].photoKey = user.photoKey;
+          }
+        });
+        const values = Object.keys(threads).map(function (uid) { return Object.assign({ uid: uid }, threads[uid]); })
+          .sort(function (a, b) { return (b.lastAt || 0) - (a.lastAt || 0); });
+        list.replaceChildren();
+        if (!values.length) {
+          const empty = document.createElement('li');
+          empty.className = 'inbox-empty';
+          empty.textContent = 'لا توجد رسائل خاصة بعد. عندما يراسلك أحد الأعضاء أو يظهر في الدردشة العامة ستظهر محادثته هنا.';
+          list.appendChild(empty);
+        }
+        values.forEach(function (thread) {
+          const li = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'thread' + (thread.unread ? ' has-unread' : '');
+          const avatar = document.createElement('span');
+          if (thread.photoKey && window.UnionAPI) {
+            avatar.className = 'thread-av';
+            avatar.style.background = colorFor(thread.name);
+            avatar.textContent = Array.from(thread.name)[0] || '?';
+            window.UnionAPI.mediaUrl(thread.photoKey).then(function (url) {
+              if (!avatar.isConnected) return;
+              const img = document.createElement('img');
+              img.src = url;
+              img.alt = '';
+              avatar.textContent = '';
+              avatar.appendChild(img);
+            }).catch(function () { /* يبقى البديل */ });
+          } else {
+            avatar.className = 'thread-av';
+            avatar.style.background = colorFor(thread.name);
+            avatar.textContent = Array.from(thread.name)[0] || '?';
+          }
+          const body = document.createElement('span');
+          body.className = 'thread-body';
+          const top = document.createElement('span');
+          top.className = 'thread-top';
+          const name = document.createElement('strong');
+          name.textContent = thread.name + (thread.online && !thread.lastAt ? ' • متصل الآن' : '');
+          const time = document.createElement('time');
+          time.textContent = thread.lastAt
+            ? new Date(Number(thread.lastAt)).toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          top.appendChild(name); top.appendChild(time);
+          const bottom = document.createElement('span');
+          bottom.className = 'thread-bot';
+          const preview = document.createElement('span');
+          preview.className = 'thread-last';
+          preview.textContent = thread.lastAt
+            ? (thread.lastFromUnion ? 'أنت: ' : '') + (thread.lastText || 'بصمة أو صورة')
+            : 'اضغط لبدء محادثة';
+          bottom.appendChild(preview);
+          if (thread.unread) {
+            const badge = document.createElement('span');
+            badge.className = 'thread-badge';
+            badge.textContent = String(thread.unread);
+            bottom.appendChild(badge);
+          }
+          body.appendChild(top); body.appendChild(bottom);
+          button.appendChild(avatar); button.appendChild(body);
+          button.addEventListener('click', function () {
+            adminThreadUid = thread.uid;
+            adminThreadName = thread.name;
+            adminThreads[adminThreadUid] = adminThreads[adminThreadUid] || {
+              name: thread.name, lastAt: 0, lastText: '', lastReadAt: 0, unread: 0
+            };
+            adminThreads[adminThreadUid].opened = true;
+            adminThreads[adminThreadUid].lastReadAt = Date.now();
+            adminThreads[adminThreadUid].unread = 0;
+            saveAdminThreads(adminThreads);
+            renderPrivateUnread();
+            inbox.hidden = true;
+            conversation.hidden = false;
+            chatForm.hidden = false;
+            chatFields.disabled = false;
+            chatTitle.textContent = thread.name;
+            subscribe();
+            scrollBottom();
+            messageText.focus();
+          });
+          li.appendChild(button);
+          list.appendChild(li);
+        });
+
+        // إذا طُلب فتح محادثة بعينها من URL (?thread=اسم)، انقر عليها تلقائياً
+        if (window._pendingThreadName) {
+          const target = window._pendingThreadName;
+          const buttons = list.querySelectorAll('.thread');
+          let found = false;
+          buttons.forEach(function (btn) {
+            const strong = btn.querySelector('strong');
+            if (!found && strong && strong.textContent.replace(' • متصل الآن', '').trim() === target) {
+              found = true;
+              window._pendingThreadName = null;
+              btn.click();
+            }
+          });
+          // إذا لم يُعثر عليه (ليس في الـ inbox بعد) أبقِ على الـ inbox مفتوحاً
+        }
+      }
+
+      async function pollAdminThreads(presenceUsers) {
+        const uids = {};
+        Object.keys(adminThreads).forEach(function (uid) {
+          if (adminThreads[uid] && (adminThreads[uid].lastAt || adminThreads[uid].opened)) uids[uid] = true;
+        });
+        (presenceUsers || []).forEach(function (user) {
+          if (user && user.uid && user.uid !== myRealUid) uids[user.uid] = true;
+        });
+        const list = Object.keys(uids).slice(0, adminThreadPollLimit);
+        let changed = false;
+        for (const uid of list) {
+          try {
+            const chatId = pairWithUnion(uid);
+            const items = await api.fetchMessages(chatId, Date.now() - chatDisplayWindowMs);
+            let last = null;
+            items.forEach(function (raw) {
+              const message = normalizeMessage(raw);
+              if (!message || message.deleted) return;
+              if (!last || message.createdAt >= last.createdAt) last = message;
+            });
+            if (last) {
+              const thread = adminThreads[uid] || (adminThreads[uid] = {
+                name: last.name, lastAt: 0, lastText: '', lastReadAt: 0, unread: 0
+              });
+              const fromUnion = last.uid === 'union';
+              const newUnread = fromUnion ? 0 : (last.createdAt > (thread.lastReadAt || 0) ? Math.max(1, thread.unread || 1) : 0);
+              if (last.createdAt > (thread.lastAt || 0) || newUnread !== (thread.unread || 0)) changed = true;
+              thread.name = last.name || thread.name;
+              thread.lastAt = Math.max(thread.lastAt || 0, last.createdAt);
+              thread.lastText = last.text || (last.audioKey ? 'بصمة صوتية' : 'صورة');
+              thread.lastFromUnion = fromUnion;
+              thread.unread = newUnread;
+              uidNames.set(uid, thread.name);
+            }
+          } catch (error) {
+            console.error('Could not poll an admin thread.', error);
+          }
+        }
+        if (changed) {
+          saveAdminThreads(adminThreads);
+          renderPrivateUnread();
+          if (mode === 'private' && !adminThreadUid) renderAdminInbox(presenceUsers);
+        }
+      }
+
+      /* ---------- polling ---------- */
+      async function pollOnce() {
+        pollCount += 1;
+        const chatId = currentChatId();
+        const fullRefresh = pollCount % fullRefreshEvery === 0;
+        try {
+          if (chatId) {
+            const since = fullRefresh || !lastMessageAt
+              ? Date.now() - chatDisplayWindowMs
+              : lastMessageAt;
+            const items = await api.fetchMessages(chatId, since);
+            let added = 0;
+            items.forEach(function (raw) {
+              const message = normalizeMessage(raw);
+              if (!message || !message.messageId) return;
+              const existed = loadedMessages.has(message.messageId);
+              if (!existed) added += 1;
+              loadedMessages.set(message.messageId, message);
+              if (message.createdAt > lastMessageAt) lastMessageAt = message.createdAt;
+            });
+            if (fullRefresh) {
+              const known = new Set();
+              items.forEach(function (raw) {
+                const message = normalizeMessage(raw);
+                if (message && message.messageId) known.add(message.messageId);
+              });
+              Array.from(loadedMessages.keys()).forEach(function (id) {
+                const message = loadedMessages.get(id);
+                if (message.createdAt > Date.now() - chatDisplayWindowMs && !known.has(id)) {
+                  /* لم تعد تُعاد من الخدمة: حُذفت */
+                  loadedMessages.delete(id);
+                }
+              });
+            }
+            connected = true;
+            errorNotice.hidden = true;
+            chatFields.disabled = mode === 'private' && isAdminMode && !adminThreadUid;
+            if (added || fullRefresh) renderLoadedMessages(false);
+          }
+        } catch (error) {
+          connected = false;
+          renderStatus();
+          showError('تعذر تحديث رسائل الدردشة: ' + apiErrorText(error), error);
+        }
+        try {
+          const presenceUsers = await api.listPresence(publicChatId);
+          const cutoff = Date.now() - presenceMs * 2;
+          onlineNow = presenceUsers.filter(function (user) {
+            return user && Number(user.lastSeen || 0) >= cutoff;
+          }).length;
+          connected = true;
+          if (isAdminMode) {
+            await pollAdminThreads(presenceUsers);
+            if (mode === 'private' && !adminThreadUid) renderAdminInbox(presenceUsers);
+          } else {
+            await pollMemberUnread();
+          }
+        } catch (error) {
+          console.error('Presence poll failed.', error);
+        }
+        renderStatus();
+      }
+
+      async function pollMemberUnread() {
+        if (isAdminMode) return;
+        const chatId = currentChatId();
+        const privateId = memberPrivateChatId();
+        if (chatId === privateId) {
+          /* القناة الخاصة محمّلة مسبقًا؛ احسب من ما حُمّل */
+          let count = 0;
+          loadedMessages.forEach(function (message) {
+            if (!message.deleted && message.uid === 'union' && message.createdAt > memberReadAt) count += 1;
+          });
+          privateUnreadCount = count;
+          renderPrivateUnread();
+          return;
+        }
+        try {
+          const items = await api.fetchMessages(privateId, memberReadAt || Date.now() - chatDisplayWindowMs);
+          privateUnreadCount = items.filter(function (raw) {
+            const message = normalizeMessage(raw);
+            return message && !message.deleted && message.uid === 'union' && message.createdAt > memberReadAt;
+          }).length;
+          renderPrivateUnread();
+        } catch (error) {
+          console.error('Could not poll the private channel.', error);
+        }
+      }
+
+      /* ---------- mode switching / subscription ---------- */
+      function subscribe() {
+        loadedMessages.clear();
+        lastMessageAt = 0;
+        messageList.replaceChildren();
+        delete conversation.dataset.loaded;
+        if (mode === 'private' && isAdminMode && !adminThreadUid) {
+          const inbox = $('inbox');
+          inbox.hidden = false;
+          conversation.hidden = true;
+          chatForm.hidden = true;
+          chatFields.disabled = true;
+          renderAdminInbox(null);
+          renderStatus();
+          return;
+        }
+        if (mode === 'private') {
+          $('inbox').hidden = true;
+          conversation.hidden = false;
+          chatForm.hidden = false;
+          chatFields.disabled = false;
+          if (!isAdminMode) {
+            memberReadAt = Date.now();
+            saveMemberReadAt(memberReadAt);
+            privateUnreadCount = 0;
+            renderPrivateUnread();
+          }
+        } else {
+          $('inbox').hidden = true;
+          conversation.hidden = false;
+          chatForm.hidden = false;
+          chatFields.disabled = false;
+        }
+        pollOnce();
+      }
+
+      function setMode(next) {
+        if (next === mode && conversation.dataset.loaded) return;
+        mode = next;
+        if (mode === 'public') {
+          adminThreadUid = '';
+          adminThreadName = '';
+          chatTitle.textContent = isAdminMode ? 'الدردشة — وضع الإدارة' : 'الدردشة العامة';
+        }
+        tabs.forEach(function (t) {
+          const on = t.dataset.mode === mode;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        subscribe();
+      }
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setMode(tab.dataset.mode);
+        });
+      });
+      setMode('public');
+
+      // إذا طُلب وضع الخاصة من URL (مثلاً من لوحة الإدارة عبر openChat)
+      (function handleUrlParams() {
+        const sp = new URLSearchParams(window.location.search);
+        const urlMode = sp.get('mode');
+        const urlThread = sp.get('thread'); // اسم العضو المراد إبراز محادثته
+        if (urlMode === 'private') {
+          // احفظ اسم الخيط المطلوب لاستخدامه في renderAdminInbox
+          if (urlThread) window._pendingThreadName = urlThread;
+          setMode('private');
+        }
+      }());
+
+      chatBack.addEventListener('click', function (event) {
+        if (isAdminMode && adminThreadUid && mode === 'private') {
+          event.preventDefault();
+          adminThreadUid = '';
+          adminThreadName = '';
+          chatTitle.textContent = 'الرسائل الخاصة';
+          subscribe();
+        }
+      });
+
+      /* ---------- presence publish ---------- */
+      async function publishPresenceNow() {
+        const name = isAdminMode ? 'اتحاد العاملين' : (displayName || 'زائر');
+        const avatarKey = myAvatarKey();
+        const targets = [publicChatId];
+        const chatId = currentChatId();
+        if (chatId && targets.indexOf(chatId) === -1) targets.push(chatId);
+        for (const target of targets) {
+          try { await api.publishPresence(target, name, avatarKey || undefined); } catch (error) {
+            console.error('Could not publish presence.', error);
+          }
+        }
+      }
+      publishPresenceNow();
+      window.setInterval(publishPresenceNow, presenceMs);
+
+      /* ---------- main poll loop ---------- */
+      window.setInterval(function () { pollOnce(); }, pollMs);
+
+      /* ---------- sending ---------- */
+      chatForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const text = messageText.value.trim();
+        if (!text) return;
+        if (!displayName && !isAdminMode) { askName(); return; }
+        if (!isAdminMode && window.SiteContent) {
+          try {
+            const banData = window.SiteContent.load();
+            const normalizedName = displayName.trim().replace(/\s+/g, ' ').toLowerCase();
+            const bannedByName = (banData.bannedNames || []).some(function (name) {
+              return typeof name === 'string'
+                && name.trim().replace(/\s+/g, ' ').toLowerCase() === normalizedName;
+            });
+            const bannedByUid = (banData.bannedMemberUids || []).indexOf(mySendUid) !== -1;
+            if (bannedByName || bannedByUid) {
+              errorNotice.textContent = 'تم حظر هذا العضو ولا يمكنه إرسال الرسائل.';
+              errorNotice.hidden = false;
+              chatFields.disabled = true;
+              return;
+            }
+          } catch (banError) {
+            console.warn('Could not check member ban.', banError);
+          }
+        }
+        const chatId = currentChatId();
+        if (!chatId) {
+          errorNotice.textContent = 'اختر محادثة من القائمة أولًا.';
+          errorNotice.hidden = false;
+          return;
+        }
+        sendBtn.disabled = true;
+        try {
+          const profileInfo = currentMessageProfileInfo();
+          const payload = {
+            text: text || '',
+            name: isAdminMode ? 'اتحاد العاملين' : displayName,
+            uid: mySendUid,
+            color: displayColor,
+            profession: profileInfo.profession,
+            province: profileInfo.province,
+            photoKey: myAvatarKey() || undefined
+          };
+          await api.sendMessage(chatId, payload);
+          messageText.value = '';
+          autoGrow();
+          updateButtons();
+          errorNotice.hidden = true;
+          voiceStatus.textContent = '';
+          await pollOnce();
+          scrollBottom();
+        } catch (error) {
+          showError('تعذر إرسال الرسالة: ' + apiErrorText(error), error);
+          voiceStatus.textContent = '';
+        } finally {
+          sendBtn.disabled = false;
+          messageText.focus();
+        }
+      });
+
+      /* ---------- voice (tap mic to record, tap again to send) ---------- */
+      let mediaRecorder = null;
+      let mediaStream = null;
+      let audioChunks = [];
+      let recordingStartedAt = 0;
+      let stopTimer = 0;
+      let clockTimer = 0;
+      let shouldSend = false;
+
+      function stopMicrophone() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(function (t) { t.stop(); });
+          mediaStream = null;
+        }
+      }
+      function setRecordingUI(on) {
+        recordingInProgress = on;
+        recBar.hidden = !on;
+        cancelBtn.hidden = !on;
+        inputWrap.hidden = on;
+        sendBtn.type = on ? 'button' : 'submit';
+        sendBtn.setAttribute('aria-label', on ? 'إرسال البصمة الصوتية' : 'إرسال');
+        recordBtn.classList.toggle('is-recording', on);
+        recordBtn.setAttribute('aria-label', on ? 'التسجيل جارٍ' : 'تسجيل بصمة صوتية');
+        if (!on) recordTimer.textContent = '00:00';
+        updateButtons();
+      }
+      function updateClock() {
+        const s = Math.floor(Math.min(Date.now() - recordingStartedAt, maxRecordingMs) / 1000);
+        const time = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        recClock.textContent = time;
+        recordTimer.textContent = time;
+      }
+
+      async function uploadVoice(blob, durationMs) {
+        const chatId = currentChatId();
+        if (!chatId) {
+          voiceStatus.textContent = 'اختر محادثة أولًا.';
+          return;
+        }
+        recordBtn.disabled = true;
+        voiceStatus.textContent = 'جارٍ إرسال البصمة...';
+        try {
+          const uploaded = await api.uploadMedia(blob, 'voice');
+          const profileInfo = currentMessageProfileInfo();
+          await api.sendMessage(chatId, {
+            text: '',
+            name: isAdminMode ? 'اتحاد العاملين' : displayName,
+            uid: mySendUid,
+            color: displayColor,
+            profession: profileInfo.profession,
+            province: profileInfo.province,
+            photoKey: myAvatarKey() || undefined,
+            audioKey: uploaded.key,
+            durationMs: durationMs
+          });
+          errorNotice.hidden = true;
+          voiceStatus.textContent = '';
+          await pollOnce();
+          scrollBottom();
+        } catch (error) {
+          voiceStatus.textContent = 'تعذر إرسال البصمة الصوتية: ' + apiErrorText(error);
+          console.error('Voice message send failed', error);
+        } finally {
+          recordBtn.disabled = false;
+        }
+      }
+
+      recordBtn.addEventListener('click', async function () {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          voiceStatus.textContent = 'اضغط زر الإرسال لإرسال البصمة.';
+          return;
+        }
+        if (!displayName && !isAdminMode) { askName(); return; }
+        const setupError = microphoneSetupError();
+        if (setupError) {
+          voiceStatus.textContent = setupError;
+          return;
+        }
+        try {
+          voiceStatus.textContent = 'سيطلب المتصفح إذن الميكروفون؛ اختر «سماح» لبدء التسجيل.';
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const formats = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+          const mimeType = typeof MediaRecorder.isTypeSupported === 'function'
+            ? formats.find(function (f) { return MediaRecorder.isTypeSupported(f); })
+            : '';
+          const recorder = mimeType ? new MediaRecorder(mediaStream, { mimeType: mimeType }) : new MediaRecorder(mediaStream);
+          mediaRecorder = recorder;
+          audioChunks = [];
+          shouldSend = false;
+          recordingStartedAt = Date.now();
+          recorder.addEventListener('dataavailable', function (e) { if (e.data.size) audioChunks.push(e.data); });
+          recorder.addEventListener('stop', function () {
+            window.clearTimeout(stopTimer);
+            window.clearInterval(clockTimer);
+            stopMicrophone();
+            setRecordingUI(false);
+            updateButtons();
+            const send = shouldSend;
+            const duration = Math.max(1000, Math.min(Date.now() - recordingStartedAt, maxRecordingMs));
+            const blob = new Blob(audioChunks, { type: recorder.mimeType || (audioChunks[0] && audioChunks[0].type) || 'audio/webm' });
+            mediaRecorder = null;
+            if (!send) return;
+            if (!blob.size) { voiceStatus.textContent = 'لم يتم تسجيل صوت. حاول مرة أخرى.'; return; }
+            if (blob.size > maxAudioBytes) { voiceStatus.textContent = 'حجم التسجيل أكبر من الحد المسموح (5 ميغابايت). سجّل لمدة أقصر.'; return; }
+            uploadVoice(blob, duration);
+          }, { once: true });
+          recorder.start();
+          setRecordingUI(true);
+          updateClock();
+          clockTimer = window.setInterval(updateClock, 500);
+          stopTimer = window.setTimeout(function () {
+            if (recorder.state === 'recording') { shouldSend = true; recorder.stop(); }
+          }, maxRecordingMs);
+          voiceStatus.textContent = '';
+        } catch (error) {
+          stopMicrophone();
+          setRecordingUI(false);
+          updateButtons();
+          voiceStatus.textContent = microphoneErrorMessage(error);
+          console.error('Voice recording start failed', error);
+        }
+      });
+
+      sendBtn.addEventListener('click', function () {
+        if (!mediaRecorder || mediaRecorder.state !== 'recording') return;
+        shouldSend = true;
+        mediaRecorder.stop();
+      });
+
+      cancelBtn.addEventListener('click', function () {
+        shouldSend = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+      });
+    }
+  </script>
+  <script>
+    document.querySelector('.bottom-nav').addEventListener('click', function (event) {
+      var item = event.target.closest('.bottom-nav__item');
+      if (!item || item.tagName !== 'BUTTON') return;
+      this.querySelectorAll('.bottom-nav__item').forEach(function (navItem) {
+        navItem.classList.remove('is-selected');
+        if (navItem.tagName === 'BUTTON') navItem.setAttribute('aria-pressed', 'false');
+        else navItem.removeAttribute('aria-current');
+      });
+      item.classList.add('is-selected');
+      item.setAttribute('aria-pressed', 'true');
+    });
+  </script>
+  <script src="language.js"></script>
+  <script src="bottom-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+.yellow-image-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.yellow-image-header--sticky {
+  position: sticky;
+  top: 0;
+}
+
+.yellow-image-header::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 196, 0, .42), rgba(255, 196, 0, .42)),
+    url("images/34.png") center 68% / cover no-repeat;
+  opacity: .19;
+  filter: saturate(.65);
+  transform: scale(1.025);
+  animation: yellow-header-image-drift 24s ease-in-out infinite alternate;
+}
+
+.yellow-image-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes yellow-header-image-drift {
+  from { transform: translateX(-.5%) scale(1.025); }
+  to { transform: translateX(.5%) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yellow-image-header::after { animation: none; }
+}

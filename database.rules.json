@@ -1,0 +1,133 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": false
+      }
+    },
+    "sitePublic": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true"
+    },
+    "siteMedia": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true"
+    },
+    "privateMedia": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      "$uid": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).val() == true || auth.uid == $uid)",
+        "$mediaId": {
+          ".write": "auth != null && (root.child('admins').child(auth.uid).val() == true || (auth.uid == $uid && ((newData.exists() && newData.child('ownerUid').val() == auth.uid && (!data.exists() || data.child('ownerUid').val() == auth.uid)) || (!newData.exists() && data.child('ownerUid').val() == auth.uid))))",
+          ".validate": "root.child('admins').child(auth.uid).val() == true || (newData.hasChildren(['id', 'ownerUid', 'storagePath']) && newData.child('id').val() == $mediaId && newData.child('ownerUid').val() == $uid && newData.child('storagePath').val().beginsWith('privateSubmissions/' + $uid + '/'))"
+        }
+      }
+    },
+    "sitePrivate": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      "$collection": {
+        "$recordId": {
+          ".read": "auth != null && (root.child('admins').child(auth.uid).val() == true || data.child('ownerUid').val() == auth.uid)",
+          ".write": "auth != null && (root.child('admins').child(auth.uid).val() == true || (newData.child('ownerUid').val() == auth.uid && (!data.exists() || data.child('ownerUid').val() == auth.uid)))",
+          ".validate": "root.child('admins').child(auth.uid).val() == true || (newData.hasChildren(['id', 'ownerUid', 'createdAt']) && newData.child('id').val() == $recordId && newData.child('createdAt').isNumber() && ($collection == 'requests' || $collection == 'complaints' || $collection == 'professionalRegistrations' || $collection == 'proposals' || $collection == 'eyeReports'))",
+          "status": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || newData.val() == 'pending' || (data.exists() && newData.val() == data.val())"
+          },
+          "approved": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || newData.val() == false || (data.exists() && newData.val() == data.val())"
+          },
+          "verified": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || (data.exists() && newData.val() == data.val())"
+          },
+          "adminNote": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || (data.exists() && newData.val() == data.val())"
+          },
+          "adminReply": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || (data.exists() && newData.val() == data.val())"
+          },
+          "reviewedBy": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || (data.exists() && newData.val() == data.val())"
+          },
+          "reviewedAt": {
+            ".validate": "root.child('admins').child(auth.uid).val() == true || (data.exists() && newData.val() == data.val())"
+          }
+        }
+      }
+    },
+    "publicChatMessages": {
+      ".read": true,
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$messageId": {
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() == auth.uid || root.child('admins').child(auth.uid).val() == true)",
+        ".validate": "newData.child('deleted').val() == true ? (data.exists() && newData.hasChildren(['uid', 'name', 'deletedAt', 'deletedBy']) && newData.child('uid').val() == data.child('uid').val() && newData.child('name').isString() && newData.child('deletedAt').isNumber() && newData.child('deletedBy').val() == auth.uid) : (newData.hasChildren(['uid', 'name', 'createdAt']) && newData.child('uid').val() == (data.exists() ? data.child('uid').val() : auth.uid) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 32 && (!newData.child('avatar').exists() || (newData.child('avatar').isString() && newData.child('avatar').val().length <= 12000)) && (!newData.child('profession').exists() || (newData.child('profession').isString() && newData.child('profession').val().length <= 50)) && (!newData.child('province').exists() || (newData.child('province').isString() && newData.child('province').val().length <= 40)) && newData.child('createdAt').isNumber() && ((newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500) || (newData.child('imageData').isString() && newData.child('imageData').val().length > 0 && newData.child('imageData').val().length <= 700000) || (newData.child('audioPath').isString() && newData.child('audioPath').val().beginsWith('publicChatVoice/' + newData.child('uid').val() + '/') && newData.child('durationMs').isNumber() && newData.child('durationMs').val() > 0 && newData.child('durationMs').val() <= 300000)))",
+        "avatarUrl": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 2048)"
+        },
+        "reactions": {
+          "$reaction": {
+            "$uid": {
+              ".write": "auth != null && auth.uid == $uid && ($reaction == 'ok' || $reaction == 'heart' || $reaction == 'laugh') && root.child('publicChatMessages').child($messageId).exists()",
+              ".validate": "newData.val() == true"
+            }
+          }
+        },
+        "audioPath": {
+          ".validate": "newData.isString() && newData.val().beginsWith('publicChatVoice/' + newData.parent().child('uid').val() + '/')"
+        },
+        "from": {
+          ".validate": "newData.isString() && (newData.val() != 'union' || root.child('admins').child(auth.uid).val() == true)"
+        }
+      }
+    },
+    "privateChats": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      "$uid": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).val() == true || auth.uid == $uid)",
+        "readAt": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isNumber()"
+        },
+        "messages": {
+          ".read": "auth != null && (root.child('admins').child(auth.uid).val() == true || auth.uid == $uid)",
+          ".indexOn": [
+            "createdAt"
+          ],
+          "$messageId": {
+            ".write": "auth != null && (root.child('admins').child(auth.uid).val() == true || auth.uid == $uid)",
+            ".validate": "newData.child('deleted').val() == true ? (data.exists() && newData.hasChildren(['uid', 'name', 'deletedAt', 'deletedBy']) && newData.child('uid').val() == data.child('uid').val() && newData.child('name').isString() && newData.child('deletedAt').isNumber() && newData.child('deletedBy').val() == auth.uid) : (newData.hasChildren(['uid', 'name', 'createdAt']) && newData.child('uid').val() == (data.exists() ? data.child('uid').val() : auth.uid) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 32 && newData.child('createdAt').isNumber() && ((newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500) || (newData.child('imageData').isString() && newData.child('imageData').val().length > 0 && newData.child('imageData').val().length <= 700000) || (newData.child('audioPath').isString() && newData.child('audioPath').val().beginsWith('privateChatVoice/' + $uid + '/') && newData.child('durationMs').isNumber() && newData.child('durationMs').val() > 0 && newData.child('durationMs').val() <= 300000)))",
+            "audioPath": {
+              ".validate": "newData.isString() && newData.val().beginsWith('privateChatVoice/' + $uid + '/')"
+            },
+            "from": {
+              ".validate": "newData.isString() && (newData.val() != 'union' || root.child('admins').child(auth.uid).val() == true)"
+            }
+          }
+        }
+      }
+    },
+    "publicChatPresence": {
+      ".read": "auth != null",
+      "$uid": {
+        "$connectionId": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "members": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+      "$uid": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() == true",
+        ".write": true,
+        ".validate": "newData.hasChildren(['name', 'uid', 'registeredAt']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 120 && newData.child('uid').isString() && newData.child('uid').val().length > 0 && newData.child('registeredAt').isNumber() && (!newData.child('phone').exists() || (newData.child('phone').isString() && newData.child('phone').val().length <= 30)) && (!newData.child('province').exists() || (newData.child('province').isString() && newData.child('province').val().length <= 40)) && (!newData.child('profession').exists() || (newData.child('profession').isString() && newData.child('profession').val().length <= 60))"
+      }
+    }
+  }
+}

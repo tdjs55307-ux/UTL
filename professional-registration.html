@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffc400">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="اتحاد العاملين">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <meta name="color-scheme" content="light">
+  <title>استمارة الرقم المهني | الاتحاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1a14;
+      --muted: #5d5a4c;
+      --line: #e4e1d5;
+      --gold: #ffc400;
+      --font: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; color: var(--ink); background: #fff; font: 17px/1.6 var(--font); }
+    .registration-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 64px; padding: 10px 18px; background: linear-gradient(110deg, #f2ba19, #ffd242, #f5bf22);
+    }
+    .registration-header strong { font-size: 15px; }
+    .back-link { padding: 6px 11px; border: 1px solid #000; border-radius: 9px; background: #000; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+    main { display: flex; justify-content: center; padding: 24px 14px 44px; }
+    .registration-card { width: min(760px, 100%); padding: clamp(18px, 4vw, 34px); }
+    h1 { margin: 0; font-size: clamp(25px, 5vw, 34px); }
+    .intro, .privacy-note { color: var(--muted); }
+    .intro { margin: 6px 0 20px; }
+    .privacy-note { margin: 18px 0 0; font-size: 13px; }
+    .choice-panel { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fbfaf7; }
+    .choice-panel h2 { margin: 0; font-size: 21px; }
+    .choice-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .choice-button { min-height: 58px; border: 1px solid #e3b000; border-radius: 10px; background: var(--gold); color: var(--ink); font: 700 18px var(--font); cursor: pointer; }
+    .form-grid, .applicant-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field-wide, .applicant-fields { grid-column: 1 / -1; }
+    label { min-width: 0; display: grid; align-content: start; gap: 7px; font-weight: 700; }
+    .declaration { display: flex; align-items: flex-start; gap: 10px; line-height: 1.8; }
+    .declaration input[type="checkbox"] { width: 20px; min-height: 20px; flex: none; margin: 4px 0 0; accent-color: #b98500; }
+    input, select {
+      width: 100%; min-height: 52px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; color: var(--ink); font: 400 17px/1.4 var(--font);
+    }
+    input[dir="ltr"] { text-align: left; }
+    .applicant-fields { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfaf7; }
+    .applicant-fields h2 { grid-column: 1 / -1; margin: 0; font-size: 20px; }
+    .attachment-hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+    .attachment-field {
+      display: grid; align-content: start; gap: 8px; min-width: 0;
+      padding-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .attachment-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .attachment-actions .secondary {
+      min-width: 0; min-height: 40px; padding: 4px 6px; font-size: 13px;
+      background: linear-gradient(110deg, #f2ba19, #ffd242, #f5bf22); color: var(--ink);
+    }
+    .attachment-file-input {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .primary, .secondary {
+      min-height: 48px; padding: 8px 18px; border: 0; border-radius: 10px; font: 700 16px var(--font); cursor: pointer;
+    }
+    .primary { background: var(--gold); color: var(--ink); }
+    .secondary { background: #eeeae0; color: var(--ink); }
+    .status { min-height: 1.5em; margin: 0; color: var(--muted); }
+    .status[data-error="true"] { color: #b42318; }
+    .preview { position: relative; margin-top: 24px; padding-top: 20px; border-top: 3px solid var(--gold); }
+    .preview h2 { margin: 0 0 14px; text-align: center; }
+    .receipt-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 18px; text-align: center; }
+    .receipt-logo { display: block; width: min(112px, 30vw); height: auto; object-fit: contain; }
+    .receipt-brand strong { font-size: 15px; }
+    .receipt-number { display: grid; gap: 2px; margin: 18px 0; padding: 14px 18px; border: 1px solid #c9a227; border-radius: 14px; background: #fff8dc; text-align: center; }
+    .receipt-number span { color: var(--muted); font-size: 14px; }
+    .receipt-number strong { direction: ltr; font-size: clamp(30px, 8vw, 42px); line-height: 1.3; letter-spacing: .08em; }
+    .preview h3 { margin: 20px 0 10px; font-size: 18px; }
+    .preview-list { display: grid; gap: 8px; }
+    .preview-row { min-width: 0; padding: 8px 0; border-bottom: 1px dotted var(--line); }
+    .preview-row dt { color: var(--muted); font-size: 13px; }
+    .preview-row dd { margin: 4px 0 0; overflow-wrap: anywhere; font-weight: 700; }
+    .preview-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    [hidden] { display: none !important; }
+    @page { size: A4; margin: 15mm; }
+    @media (max-width: 520px) {
+      .choice-actions,
+      .form-grid, .applicant-fields { grid-template-columns: 1fr; }
+      .registration-header strong { font-size: 13px; }
+    }
+    @media print {
+      .registration-header, .intro, form, .preview-actions, .privacy-note { display: none !important; }
+      main { display: block; padding: 0; }
+      .registration-card { width: 100%; padding: 0; }
+      .preview { margin: 0; padding: 14mm; border: 4px solid #ffc400; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .preview::before { position: absolute; inset: 7px; border: 1px solid #111; content: ""; pointer-events: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="yellow-header.css">
+</head>
+<body>
+  <header class="registration-header yellow-image-header">
+    <strong>استمارة التسجيل المهني لاتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق</strong>
+    <a class="back-link" href="index.html#home">رجوع</a>
+  </header>
+  <main>
+    <section class="registration-card" aria-labelledby="registration-title">
+      <h1 id="registration-title">استمارة الرقم المهني</h1>
+      <p class="intro">بعد إعداد Firebase، تُرسل بيانات الاستمارة ومرفقاتها إلى الاتحاد، ولا يطّلع عليها إلا صاحب الطلب والمدير المعتمد.</p>
+      <section class="choice-panel" id="applicant-choice" aria-labelledby="choice-title">
+        <h2 id="choice-title">اختر نوع التسجيل</h2>
+        <div class="choice-actions">
+          <button class="choice-button" type="button" data-applicant-choice="iraqi">العراقيون</button>
+          <button class="choice-button" type="button" data-applicant-choice="foreign">الأجانب</button>
+        </div>
+      </section>
+      <form class="form-grid" id="professional-registration-form" novalidate hidden>
+        <button class="secondary field-wide" id="change-applicant-type" type="button">العودة لاختيار القسم</button>
+        <label class="field-wide">الاسم الثنائي (الاسم الأول واسم العائلة) (إجباري)
+          <input type="text" name="fullName" autocomplete="name" placeholder="مثال: أحمد محمد" required>
+        </label>
+        <label>رقم الهاتف (إجباري)
+          <input type="tel" name="phone" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" required>
+        </label>
+        <label>السكن الحالي / المحافظة (إجباري)
+          <select name="governorate" required>
+            <option value="" selected disabled>اختر المحافظة</option>
+            <option>بغداد</option><option>البصرة</option><option>نينوى</option><option>أربيل</option>
+            <option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option>
+            <option>ديالى</option><option>الأنبار</option><option>بابل</option><option>كربلاء</option>
+            <option>النجف</option><option>القادسية</option><option>المثنى</option><option>ذي قار</option>
+            <option>ميسان</option><option>واسط</option><option>حلبجة</option>
+          </select>
+        </label>
+        <section class="applicant-fields" data-applicant-section="iraqi" hidden>
+          <h2>بيانات العراقيين</h2>
+          <label>السكن الدقيق / المنطقة (إجباري)
+            <input type="text" name="detailedResidence" required disabled>
+          </label>
+          <label>التصنيف المهني / الفئة المهنية (إجباري)
+            <input type="text" name="professionalCategory" required disabled>
+          </label>
+          <label>المواليد (السنة) (إجباري)
+            <input type="number" name="birthYear" min="1900" inputmode="numeric" required disabled>
+          </label>
+          <label>الجنس (إجباري)
+            <select name="gender" required disabled>
+              <option value="" selected disabled>اختر الجنس</option>
+              <option>ذكر</option><option>أنثى</option>
+            </select>
+          </label>
+          <label>سنة تسجيل العمل لأول مرة (إجباري)
+            <input type="number" name="firstWorkYear" min="1900" inputmode="numeric" required disabled>
+          </label>
+          <label class="field-wide">الصورة الشخصية (إجباري)
+            <input type="file" name="iraqiPersonalPhoto" accept="image/*" data-attachment-label="الصورة الشخصية" required disabled>
+            <small class="attachment-hint">الصورة الشخصية يجب أن تكون بخلفية بيضاء حصراً، واضحة والوجه ظاهر، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة البطاقة الوطنية الموحدة - الوجه الأمامي (إجباري)
+            <input type="file" name="unifiedCardFront" accept="image/*" data-attachment-label="البطاقة الوطنية الموحدة - الوجه الأمامي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة البطاقة الوطنية الموحدة - الوجه الخلفي (إجباري)
+            <input type="file" name="unifiedCardBack" accept="image/*" data-attachment-label="البطاقة الوطنية الموحدة - الوجه الخلفي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة بطاقة السكن - الوجه الأمامي (إجباري)
+            <input type="file" name="iraqiResidenceCardFront" accept="image/*" data-attachment-label="بطاقة السكن - الوجه الأمامي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة بطاقة السكن - الوجه الخلفي (إجباري)
+            <input type="file" name="iraqiResidenceCardBack" accept="image/*" data-attachment-label="بطاقة السكن - الوجه الخلفي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label>إجازة السياقة (اختياري)
+            <input type="file" name="iraqiDrivingLicense" accept="image/*" data-attachment-label="إجازة السياقة" data-optional="true" disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label>رقم الضمان الاجتماعي (اختياري)
+            <input type="text" name="iraqiSocialSecurity" dir="ltr" disabled>
+          </label>
+          <label>حقل التأمين (اختياري)
+            <input type="text" name="iraqiInsurance" dir="ltr" disabled>
+          </label>
+        </section>
+
+        <section class="applicant-fields" data-applicant-section="foreign" hidden>
+          <h2>بيانات الأجانب</h2>
+          <label>السكن الدقيق / المنطقة (إجباري)
+            <input type="text" name="detailedResidence" required disabled>
+          </label>
+          <label>التصنيف المهني / الفئة المهنية (إجباري)
+            <input type="text" name="professionalCategory" required disabled>
+          </label>
+          <label>المواليد (السنة) (إجباري)
+            <input type="number" name="birthYear" min="1900" inputmode="numeric" required disabled>
+          </label>
+          <label>الجنس (إجباري)
+            <select name="gender" required disabled>
+              <option value="" selected disabled>اختر الجنس</option>
+              <option>ذكر</option><option>أنثى</option>
+            </select>
+          </label>
+          <label>سنة تسجيل العمل لأول مرة (إجباري)
+            <input type="number" name="firstWorkYear" min="1900" inputmode="numeric" required disabled>
+          </label>
+          <label>الجنسية (إجباري)
+            <input type="text" name="foreignNationality" required disabled>
+          </label>
+          <label>بلد الولادة (إجباري)
+            <input type="text" name="birthCountry" required disabled>
+          </label>
+          <label>رقم جواز السفر (إجباري)
+            <input type="text" name="passportNumber" dir="ltr" required disabled>
+          </label>
+          <label>تاريخ نفاذ الجواز (إجباري)
+            <input type="date" name="passportExpiry" required disabled>
+          </label>
+          <label class="field-wide">رقم موافقة الإقامة (إجباري)
+            <input type="text" name="residenceApproval" dir="ltr" required disabled>
+          </label>
+          <label class="field-wide">الصورة الشخصية (إجباري)
+            <input type="file" name="foreignPersonalPhoto" accept="image/*" data-attachment-label="الصورة الشخصية" required disabled>
+            <small class="attachment-hint">الصورة الشخصية يجب أن تكون بخلفية بيضاء حصراً، واضحة والوجه ظاهر، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة جواز السفر (إجباري)
+            <input type="file" name="foreignPassportImage" accept="image/*" data-attachment-label="صورة جواز السفر" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة الإقامة (إجباري)
+            <input type="file" name="foreignResidenceImage" accept="image/*" data-attachment-label="صورة الإقامة" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة البطاقة الموحدة - الوجه الأمامي (إجباري)
+            <input type="file" name="foreignUnifiedCardFront" accept="image/*" data-attachment-label="البطاقة الموحدة - الوجه الأمامي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة البطاقة الموحدة - الوجه الخلفي (إجباري)
+            <input type="file" name="foreignUnifiedCardBack" accept="image/*" data-attachment-label="البطاقة الموحدة - الوجه الخلفي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة بطاقة السكن - الوجه الأمامي (إجباري)
+            <input type="file" name="foreignResidenceCardFront" accept="image/*" data-attachment-label="بطاقة السكن - الوجه الأمامي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label class="field-wide">صورة بطاقة السكن - الوجه الخلفي (إجباري)
+            <input type="file" name="foreignResidenceCardBack" accept="image/*" data-attachment-label="بطاقة السكن - الوجه الخلفي" required disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label>إجازة السياقة (اختياري)
+            <input type="file" name="foreignDrivingLicense" accept="image/*" data-attachment-label="إجازة السياقة" data-optional="true" disabled>
+            <small class="attachment-hint">صورة واضحة، الحد الأقصى 25 ميغابايت.</small>
+          </label>
+          <label>رقم الضمان الاجتماعي (اختياري)
+            <input type="text" name="foreignSocialSecurity" dir="ltr" disabled>
+          </label>
+          <label>حقل التأمين (اختياري)
+            <input type="text" name="foreignInsurance" dir="ltr" disabled>
+          </label>
+        </section>
+
+        <label class="declaration field-wide">
+          <input type="checkbox" name="declarationAccepted" required>
+          <span id="registration-pledge-text"></span>
+        </label>
+        <button class="primary field-wide" type="submit">إرسال الاستمارة</button>
+        <p class="status field-wide" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="preview" id="registration-preview" aria-labelledby="preview-title" hidden>
+        <div class="receipt-brand">
+          <img class="receipt-logo" src="images/الاتحاد.png" alt="شعار اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق">
+          <strong>اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق</strong>
+        </div>
+        <div class="receipt-number">
+          <span>رقم الطلب</span>
+          <strong id="statistical-number" dir="ltr"></strong>
+        </div>
+        <h2 id="preview-title">تم التسجيل بنجاح</h2>
+        <h3>ملخص الاستمارة</h3>
+        <dl class="preview-list" id="preview-list"></dl>
+        <p class="privacy-note" id="attachment-cleanup-status" role="status" hidden></p>
+        <div class="preview-actions">
+          <button class="primary" type="button" id="download-registration-receipt">حفظ صورة الإيصال</button>
+          <button class="secondary" type="button" id="print-registration-receipt">حفظ PDF / طباعة الإيصال</button>
+          <button class="secondary" type="button" id="edit-registration">تعديل البيانات</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="aws-config.js"></script>
+  <script src="aws-api.js"></script>
+  <script src="popup-announcement.js"></script>
+  <script src="site-content.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById('professional-registration-form');
+      var choice = document.getElementById('applicant-choice');
+      var applicantType = '';
+      var sections = Array.prototype.slice.call(form.querySelectorAll('[data-applicant-section]'));
+      var preview = document.getElementById('registration-preview');
+      var previewList = document.getElementById('preview-list');
+      var statisticalNumber = document.getElementById('statistical-number');
+      var status = document.getElementById('form-status');
+      var attachmentCleanupStatus = document.getElementById('attachment-cleanup-status');
+      var submitButton = form.querySelector('[type="submit"]');
+      var savedRegistrationId = null;
+      var savedRegistrationAttachments = [];
+      var currentYear = String(new Date().getFullYear());
+      var registrationPledge = 'أتعهد بصحة المعلومات الواردة في استمارة التسجيل في اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق، وبخلافه أتحمل كافة التبعات القانونية.';
+      document.getElementById('registration-pledge-text').textContent = registrationPledge;
+
+      form.querySelectorAll('[name="birthYear"], [name="firstWorkYear"]').forEach(function (input) {
+        input.max = currentYear;
+      });
+
+      function updateSections() {
+        sections.forEach(function (section) {
+          var active = section.getAttribute('data-applicant-section') === applicantType;
+          section.hidden = !active;
+          section.querySelectorAll('input, select').forEach(function (control) {
+            control.disabled = !active;
+            if (control.type === 'file') {
+              control.required = false;
+              control.attachmentRequired = active
+                && control.getAttribute('data-optional') !== 'true'
+                && (!savedRegistrationId || !savedRegistrationAttachments.some(function (attachment) {
+                  return attachment.fieldName === control.name;
+                }));
+              if (control.galleryButton) control.galleryButton.disabled = !active;
+              if (control.cameraButton) control.cameraButton.disabled = !active;
+            }
+          });
+        });
+      }
+
+      function addCameraCaptureControls() {
+        form.querySelectorAll('input[type="file"][accept*="image/"]').forEach(function (input) {
+          var label = input.closest('label');
+          var field = document.createElement('div');
+          field.className = 'attachment-field';
+          if (label.classList.contains('field-wide')) field.classList.add('field-wide');
+          label.parentNode.insertBefore(field, label);
+          field.appendChild(label);
+
+          input.classList.add('attachment-file-input');
+          input.setAttribute('aria-hidden', 'true');
+          input.tabIndex = -1;
+
+          var actions = document.createElement('div');
+          actions.className = 'attachment-actions';
+
+          var galleryButton = document.createElement('button');
+          galleryButton.type = 'button';
+          galleryButton.className = 'secondary';
+          galleryButton.textContent = 'اختيار من الاستوديو';
+          galleryButton.disabled = input.disabled;
+          galleryButton.addEventListener('click', function () {
+            input.removeAttribute('capture');
+            input.click();
+          });
+          input.galleryButton = galleryButton;
+          actions.appendChild(galleryButton);
+
+          var cameraButton = document.createElement('button');
+          cameraButton.type = 'button';
+          cameraButton.className = 'secondary camera-button';
+          cameraButton.textContent = 'التقاط بالكاميرا';
+          cameraButton.disabled = input.disabled;
+          cameraButton.addEventListener('click', function () {
+            if (input.disabled) return;
+            input.setAttribute('capture', 'environment');
+            input.click();
+            window.setTimeout(function () { input.removeAttribute('capture'); }, 60000);
+          });
+          function clearCapture() {
+            input.removeAttribute('capture');
+          }
+          input.addEventListener('change', clearCapture);
+          input.addEventListener('cancel', clearCapture);
+          input.cameraButton = cameraButton;
+          actions.appendChild(cameraButton);
+          field.appendChild(actions);
+        });
+      }
+
+      addCameraCaptureControls();
+
+      function activeControl(name) {
+        return Array.prototype.slice.call(form.querySelectorAll('[name="' + name + '"]')).find(function (control) {
+          return !control.disabled;
+        });
+      }
+
+      function valueOf(name) {
+        var control = activeControl(name);
+        return control ? control.value.trim() : '';
+      }
+
+      function selectedText(name) {
+        var control = activeControl(name);
+        return control && control.selectedIndex >= 0 ? control.options[control.selectedIndex].text : '';
+      }
+
+      function applicantTypeText() {
+        return applicantType === 'foreign' ? 'الأجانب' : 'العراقيون';
+      }
+
+      function addPreviewRow(labelText, valueText) {
+        var row = document.createElement('div');
+        row.className = 'preview-row';
+        var label = document.createElement('dt');
+        label.textContent = labelText;
+        var value = document.createElement('dd');
+        value.textContent = valueText || '—';
+        row.appendChild(label);
+        row.appendChild(value);
+        previewList.appendChild(row);
+      }
+
+      function addReceiptRows() {
+        addPreviewRow('الاسم', valueOf('fullName'));
+        addPreviewRow('المحافظة', selectedText('governorate'));
+      }
+
+      function createRegistration() {
+        var rows = [
+          { label: 'القسم', value: applicantTypeText() },
+          { label: 'رقم الهاتف', value: valueOf('phone') },
+          { label: 'السكن الحالي / المحافظة', value: selectedText('governorate') },
+          { label: 'السكن الدقيق / المنطقة', value: valueOf('detailedResidence') },
+          { label: 'التصنيف المهني / الفئة المهنية', value: valueOf('professionalCategory') },
+          { label: 'المواليد (السنة)', value: valueOf('birthYear') },
+          { label: 'الجنس', value: selectedText('gender') },
+          { label: 'سنة تسجيل العمل لأول مرة', value: valueOf('firstWorkYear') },
+        ];
+        rows.push(
+          {
+            label: 'رقم الضمان الاجتماعي',
+            value: valueOf(applicantType === 'foreign' ? 'foreignSocialSecurity' : 'iraqiSocialSecurity')
+          },
+          {
+            label: 'حقل التأمين',
+            value: valueOf(applicantType === 'foreign' ? 'foreignInsurance' : 'iraqiInsurance')
+          }
+        );
+        if (applicantType === 'foreign') {
+          rows.push(
+            { label: 'الجنسية', value: valueOf('foreignNationality') },
+            { label: 'بلد الولادة', value: valueOf('birthCountry') },
+            { label: 'رقم جواز السفر', value: valueOf('passportNumber') },
+            { label: 'تاريخ نفاذ الجواز', value: valueOf('passportExpiry') },
+            { label: 'رقم موافقة الإقامة', value: valueOf('residenceApproval') }
+          );
+        }
+        rows.push({ label: 'التعهد', value: registrationPledge });
+        return {
+          id: savedRegistrationId || SiteContent.createId(),
+          title: valueOf('fullName'),
+          applicantType: applicantType,
+          rows: rows,
+          attachments: [],
+          createdAt: Date.now()
+        };
+      }
+
+      function saveRegistrationWithAttachments(registration) {
+        var uploadedAttachments = [];
+        var previousAttachments = [];
+        var nextAttachments = [];
+        var registrationSaved = false;
+
+        return Promise.resolve().then(function () {
+          if (savedRegistrationId) {
+            var data = SiteContent.load();
+            var existing = data.professionalRegistrations.find(function (item) {
+              return item.id === savedRegistrationId;
+            });
+            if (!existing) throw new Error('لم تعد الاستمارة السابقة موجودة. أعد إرسالها كاستمارة جديدة.');
+            previousAttachments = Array.isArray(existing.attachments) ? existing.attachments : [];
+          }
+
+          var activeSection = sections.find(function (section) {
+            return section.getAttribute('data-applicant-section') === applicantType;
+          });
+          var inputs = Array.prototype.slice.call(activeSection.querySelectorAll('input[type="file"]'));
+          return inputs.reduce(function (chain, input) {
+            return chain.then(function () {
+              var previous = previousAttachments.find(function (attachment) {
+                return attachment.fieldName === input.name;
+              });
+              var file = input.files[0];
+              if (!file) {
+                if (input.getAttribute('data-optional') === 'true') return;
+                if (!previous) throw new Error('أرفق الصورة المطلوبة: ' + input.getAttribute('data-attachment-label') + '.');
+                nextAttachments.push(previous);
+                return;
+              }
+
+              return SiteContent.addMedia('professional-registrations', input.getAttribute('data-attachment-label'), file)
+                .then(function (media) {
+                  var attachment = {
+                    id: media.id,
+                    label: input.getAttribute('data-attachment-label'),
+                    fieldName: input.name,
+                    name: media.name,
+                    type: media.type
+                  };
+                  uploadedAttachments.push(attachment);
+                  nextAttachments.push(attachment);
+                });
+            });
+          }, Promise.resolve());
+        }).then(function () {
+          registration.attachments = nextAttachments;
+          return saveRegistration(registration);
+        }).then(function (saved) {
+          registrationSaved = true;
+          savedRegistrationAttachments = saved.attachments;
+          var retainedIds = new Set(saved.attachments.map(function (attachment) { return attachment.id; }));
+          var obsoleteAttachments = previousAttachments.filter(function (attachment) {
+            return !retainedIds.has(attachment.id);
+          });
+          return Promise.all(obsoleteAttachments.map(function (attachment) {
+            return SiteContent.deleteMedia(attachment.id);
+          })).then(function () {
+            return saved;
+          }).catch(function (error) {
+            console.error('Could not remove replaced registration attachments.', error);
+            attachmentCleanupStatus.textContent = 'تم حفظ الاستمارة، لكن تعذر حذف نسخة مرفق سابقة من Storage.';
+            attachmentCleanupStatus.hidden = false;
+            return saved;
+          });
+        }).catch(function (error) {
+          if (registrationSaved) throw error;
+          return Promise.all(uploadedAttachments.map(function (attachment) {
+            return SiteContent.deleteMedia(attachment.id).catch(function (cleanupError) {
+              console.error('Could not clean up an incomplete registration attachment.', cleanupError);
+            });
+          })).then(function () {
+            throw error;
+          });
+        });
+      }
+
+      function saveRegistration(registration) {
+        function commit() {
+          var data = SiteContent.load();
+          if (savedRegistrationId) {
+            var existing = data.professionalRegistrations.find(function (item) {
+              return item.id === savedRegistrationId;
+            });
+            if (!existing) throw new Error('لم تعد الاستمارة السابقة موجودة. أعد إرسالها كاستمارة جديدة.');
+            registration.number = existing.number;
+            registration.createdAt = existing.createdAt;
+            data.professionalRegistrations = data.professionalRegistrations.map(function (item) {
+              return item.id === savedRegistrationId ? registration : item;
+            });
+            SiteContent.save(data);
+            return SiteContent.submitPrivate('professionalRegistrations', registration);
+          }
+
+          // الرقم المهني يُحجز عالمياً في الخادم لضمان عدم تكراره بين الأجهزة
+          return SiteContent.claimProfessionalNumber().then(function (statisticalNumber) {
+            registration.number = String(statisticalNumber);
+            data.professionalRegistrations.unshift(registration);
+            SiteContent.save(data);
+            return SiteContent.submitPrivate('professionalRegistrations', registration);
+          });
+        }
+
+        if (navigator.locks && typeof navigator.locks.request === 'function') {
+          return navigator.locks.request('union-professional-registration', commit);
+        }
+        return Promise.resolve().then(commit);
+      }
+
+      document.querySelectorAll('[data-applicant-choice]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          applicantType = button.getAttribute('data-applicant-choice');
+          updateSections();
+          choice.hidden = true;
+          form.hidden = false;
+          status.textContent = '';
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.getElementById('change-applicant-type').addEventListener('click', function () {
+        form.hidden = true;
+        choice.hidden = false;
+        choice.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (window.location.protocol === 'file:') {
+          status.textContent = 'لا يمكن إرسال الاستمارة من ملف محلي. افتح الموقع عبر رابط HTTPS أو localhost ثم أعد المحاولة.';
+          status.dataset.error = 'true';
+          return;
+        }
+        var fullNameInput = activeControl('fullName');
+        var nameParts = fullNameInput.value.trim().split(/\s+/).filter(Boolean);
+        if (nameParts.length !== 2) {
+          fullNameInput.setCustomValidity('يرجى كتابة الاسم من جزأين فقط.');
+          fullNameInput.reportValidity();
+          return;
+        }
+        fullNameInput.setCustomValidity('');
+        fullNameInput.value = nameParts.join(' ');
+        var activeSection = sections.find(function (section) {
+          return section.getAttribute('data-applicant-section') === applicantType;
+        });
+        var missingAttachment = Array.prototype.slice.call(activeSection.querySelectorAll('input[type="file"]'))
+          .find(function (input) {
+            return input.attachmentRequired && !input.files.length;
+          });
+        if (missingAttachment) {
+          status.textContent = 'أرفق الصورة المطلوبة: ' + missingAttachment.getAttribute('data-attachment-label') + '.';
+          status.dataset.error = 'true';
+          missingAttachment.galleryButton.focus();
+          return;
+        }
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        submitButton.disabled = true;
+        status.textContent = 'جارٍ حفظ الاستمارة...';
+        status.dataset.error = 'false';
+        attachmentCleanupStatus.hidden = true;
+        saveRegistrationWithAttachments(createRegistration()).then(function (registration) {
+          savedRegistrationId = registration.id;
+          submitButton.textContent = 'حفظ التعديلات';
+          previewList.textContent = '';
+          statisticalNumber.textContent = registration.number;
+          addReceiptRows();
+          form.querySelectorAll('input[type="file"]').forEach(function (input) {
+            input.value = '';
+          });
+          updateSections();
+          form.hidden = true;
+          preview.hidden = false;
+          status.textContent = 'تم التسجيل بنجاح.';
+          preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }).catch(function (error) {
+          status.textContent = error && error.message ? error.message : 'تعذر إرسال الاستمارة إلى الاتحاد.';
+          status.dataset.error = 'true';
+          console.error('Could not save professional registration locally.', error);
+        }).then(function () {
+          submitButton.disabled = false;
+        });
+      });
+
+      document.getElementById('download-registration-receipt').addEventListener('click', function () {
+        var canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 900;
+        var context = canvas.getContext('2d');
+        if (!context) {
+          status.textContent = 'تعذر إنشاء صورة الإيصال في هذا المتصفح.';
+          status.dataset.error = 'true';
+          return;
+        }
+
+        try {
+          var tr = function (value) { return window.siteTranslate ? window.siteTranslate(value) : value; };
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.strokeStyle = '#c9a227';
+          context.lineWidth = 8;
+          context.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+          context.strokeStyle = '#111';
+          context.lineWidth = 2;
+          context.strokeRect(42, 42, canvas.width - 84, canvas.height - 84);
+          context.strokeStyle = '#c9a227';
+          context.textAlign = 'center';
+          context.direction = document.documentElement.dir === 'ltr' ? 'ltr' : 'rtl';
+          context.fillStyle = '#28231a';
+          context.font = 'bold 34px Tajawal, Tahoma, Arial, sans-serif';
+          var logo = document.querySelector('.receipt-logo');
+          if (logo && logo.complete && logo.naturalWidth) {
+            context.drawImage(logo, 520, 55, 160, 140);
+          }
+          context.fillText(tr('اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق'), 600, 240, 1040);
+          context.font = 'bold 42px Tajawal, Tahoma, Arial, sans-serif';
+          context.fillText(tr('إيصال استلام استمارة التسجيل'), 600, 340);
+          context.fillStyle = '#fff8dc';
+          context.fillRect(190, 385, 820, 150);
+          context.fillStyle = '#66541b';
+          context.font = 'bold 28px Tajawal, Tahoma, Arial, sans-serif';
+          context.fillText(tr('رقم الطلب'), 600, 432);
+          context.fillStyle = '#201d18';
+          context.font = 'bold 54px Tahoma, Arial, sans-serif';
+          context.fillText(statisticalNumber.textContent, 600, 500);
+          context.textAlign = 'right';
+          context.font = 'bold 30px Tajawal, Tahoma, Arial, sans-serif';
+          context.fillText(tr('الاسم') + ': ' + valueOf('fullName'), 1010, 640, 900);
+          context.fillText(tr('المحافظة') + ': ' + selectedText('governorate'), 1010, 730, 900);
+
+          var link = document.createElement('a');
+          link.download = (document.documentElement.lang === 'en' ? 'receipt-' : document.documentElement.lang.indexOf('ckb') === 0 ? 'وەسڵ-' : 'إيصال-') + statisticalNumber.textContent + '.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          status.textContent = 'تم تنزيل صورة الإيصال.';
+          status.dataset.error = 'false';
+        } catch (error) {
+          status.textContent = 'تعذر حفظ صورة الإيصال.';
+          status.dataset.error = 'true';
+          console.error('Could not download registration receipt image.', error);
+        }
+      });
+
+      document.getElementById('print-registration-receipt').addEventListener('click', function () {
+        window.print();
+      });
+
+      document.getElementById('edit-registration').addEventListener('click', function () {
+        preview.hidden = true;
+        form.hidden = false;
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }());
+  </script>
+  <script src="language.js"></script>
+</body>
+</html>
