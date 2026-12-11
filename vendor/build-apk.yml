@@ -1,0 +1,82 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Apply app icon
+        run: |
+          RES=android/app/src/main/res
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p $RES/mipmap-$d
+            cp icons/mipmap-$d/ic_launcher.png        $RES/mipmap-$d/ic_launcher.png
+            cp icons/mipmap-$d/ic_launcher_round.png  $RES/mipmap-$d/ic_launcher_round.png
+            cp icons/mipmap-$d/ic_launcher_fg.png     $RES/mipmap-$d/ic_launcher_fg.png
+          done
+          mkdir -p $RES/mipmap-anydpi-v26 $RES/values
+          cat > $RES/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_fg"/>
+          </adaptive-icon>
+          XML
+          cp $RES/mipmap-anydpi-v26/ic_launcher.xml $RES/mipmap-anydpi-v26/ic_launcher_round.xml
+          cat > $RES/values/ic_launcher_background.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#16140F</color>
+          </resources>
+          XML
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: App name and microphone permission
+        run: |
+          MAIN=android/app/src/main
+          sed -i -E 's#(<string name="(app_name|title_activity_main)">)[^<]*(</string>)#\1UTL الاتحاد\3#' $MAIN/res/values/strings.xml
+          for p in RECORD_AUDIO MODIFY_AUDIO_SETTINGS; do
+            grep -q "android.permission.$p\"" $MAIN/AndroidManifest.xml || \
+              sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $MAIN/AndroidManifest.xml
+          done
+          grep "app_name" $MAIN/res/values/strings.xml
+          grep "uses-permission" $MAIN/AndroidManifest.xml
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk UTL.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UTL-APK
+          path: UTL.apk

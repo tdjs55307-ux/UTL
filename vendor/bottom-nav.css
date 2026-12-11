@@ -1,0 +1,477 @@
+:root {
+  --nav-yellow: #ffc400;
+  --nav-ink: #1c1a14;
+  --nav-muted: #b0b0b0;
+}
+
+body {
+  padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.bottom-nav {
+  position: fixed !important;
+  z-index: 90 !important;
+  right: 0 !important;
+  bottom: env(safe-area-inset-bottom, 0px) !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 90px !important;
+  margin: 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  direction: ltr !important;
+  padding: 8px 8px 5px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.bottom-nav.is-hidden {
+  display: none !important;
+}
+
+.bottom-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #fff;
+  clip-path: polygon(
+    0 0, 35% 0,
+    37% 1%, 39% 5%, 41% 10%, 43% 16%, 45% 21%,
+    47% 24%, 50% 26%, 53% 24%, 55% 21%, 57% 16%,
+    59% 10%, 61% 5%, 63% 1%, 65% 0, 100% 0,
+    100% 100%, 0 100%
+  );
+  border: 0;
+  border-radius: 0;
+  filter: drop-shadow(0 10px 22px rgba(28, 26, 20, .16));
+}
+
+.bottom-nav a,
+.bottom-nav__item {
+  grid-row: 1 !important;
+  min-width: 0 !important;
+  min-height: 64px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--nav-muted) !important;
+  font: 700 12px/1.1 "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif !important;
+  text-decoration: none !important;
+  position: relative !important;
+  transform: none !important;
+  grid-column: auto !important;
+  transition: color .22s ease, transform .22s ease !important;
+}
+
+.bottom-nav a:nth-of-type(1) { grid-column: 8 !important; }
+.bottom-nav a:nth-of-type(2) { grid-column: 7 !important; }
+.bottom-nav a:nth-of-type(3) { grid-column: 6 !important; }
+.bottom-nav a:nth-of-type(4) { grid-column: 4 !important; }
+.bottom-nav a:nth-of-type(5) { grid-column: 2 !important; }
+.bottom-nav a:nth-of-type(6) { grid-column: 3 !important; }
+.bottom-nav a:nth-of-type(7) { grid-column: 1 !important; }
+.bottom-nav .live-nav {
+  transform: translateX(8px) translateY(-2px) !important;
+}
+
+.bottom-nav .live-nav svg {
+  width: 27px !important;
+  height: 27px !important;
+  stroke-width: 1.9 !important;
+}
+
+.bottom-nav .live-nav span {
+  font-size: 12px !important;
+  line-height: 1.1 !important;
+  position: relative !important;
+  top: 1px !important;
+}
+.bottom-nav a { grid-row: 1 !important; }
+
+.bottom-nav svg {
+  width: 27px !important;
+  height: 27px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.bottom-nav .is-selected,
+.bottom-nav [aria-current="page"] {
+  color: var(--nav-yellow) !important;
+  background: transparent !important;
+  font-weight: 800 !important;
+}
+
+.bottom-nav .is-selected::after,
+.bottom-nav [aria-current="page"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--nav-yellow);
+}
+
+.bottom-nav .chat-unread-badge {
+  position: absolute !important;
+  top: 2px !important;
+  left: calc(50% + 7px) !important;
+  z-index: 2 !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 4px !important;
+  border: 2px solid #fff !important;
+  border-radius: 999px !important;
+  background: #d93025 !important;
+  color: #fff !important;
+  font: 800 10px/1 "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif !important;
+  direction: ltr !important;
+}
+
+.bottom-nav .chat-unread-badge[hidden] {
+  display: none !important;
+}
+
+.bottom-nav .union-eye-nav {
+  position: fixed !important;
+  z-index: 4 !important;
+  left: 50vw !important;
+  right: auto !important;
+  bottom: 50px !important;
+  width: 64px !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  padding: 3px !important;
+  border: 2.5px solid #000 !important;
+  border-radius: 50% !important;
+  background: #000 !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(53, 177, 162, .32) !important;
+  overflow: visible !important;
+  transform: translateX(-50%) !important;
+  transition: color .22s ease, transform .3s ease !important;
+}
+
+.bottom-nav .union-eye-ring {
+  position: absolute !important;
+  inset: -3px !important;
+  pointer-events: none !important;
+}
+
+.bottom-nav .union-eye-ring::before,
+.bottom-nav .union-eye-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(255, 196, 0, .95);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: nav-eye-pulse 2.4s ease-out infinite;
+}
+
+.bottom-nav .union-eye-ring::after {
+  border-color: rgba(0, 0, 0, .85);
+  animation-delay: 1.2s;
+}
+
+.bottom-nav .union-eye-plus {
+  position: relative !important;
+  display: block !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  background: #000 !important;
+  pointer-events: none !important;
+  transition: transform .3s ease !important;
+}
+
+.bottom-nav .union-eye-nav[aria-expanded="true"] .union-eye-plus {
+  transform: rotate(45deg) !important;
+}
+
+.bottom-nav .union-eye-plus::before,
+.bottom-nav .union-eye-plus::after {
+  content: "";
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  border-radius: 999px;
+  background: #ffc400;
+  transform: translate(-50%, -50%);
+}
+
+.bottom-nav .union-eye-plus::before {
+  width: 24px;
+  height: 3.5px;
+}
+
+.bottom-nav .union-eye-plus::after {
+  width: 24px;
+  height: 3.5px;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* ===== قائمة عين الاتحاد — نصف دائرة ===== */
+
+/*
+  الحاوية مربعة 320×320px، مركزها فوق زر العين.
+  كل زر 64×64px يُوضع بـ top/left من زاوية الحاوية.
+  المركز = (160, 320) — أسفل المنتصف.
+  نصف القطر r = 130px.
+  x = 160 + r·cos(θ) − 32   (نطرح نصف عرض الزر)
+  y = 320 − r·sin(θ) − 32   (نطرح نصف ارتفاع الزر)
+
+  5 أيقونات بالترتيب في JS: eye(1) request(2) map(3) services/right(4) bag(5)
+  نوزعهم على القوس من اليسار لليمين:
+    eye      → θ=160°: x=160+130·cos160−32 = 160−122−32=6,   y=320−130·sin160−32=320−44−32=244
+    request  → θ=120°: x=160+130·cos120−32 = 160−65−32=63,   y=320−130·sin120−32=320−113−32=175
+    map      → θ=90°:  x=160+0−32=128,                         y=320−130−32=158
+    services → θ=60°:  x=160+65−32=193,                        y=320−113−32=175
+    bag      → θ=20°:  x=160+122−32=250,                       y=320−44−32=244
+*/
+
+.union-eye-menu {
+  position: fixed;
+  z-index: 85;
+  left: 50%;
+  bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  width: 320px;
+  height: 320px;
+  margin-left: -160px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.union-eye-menu.open {
+  pointer-events: auto;
+}
+
+/* طبق نصف الدائرة الخلفي */
+.union-eye-menu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 320px;
+  height: 160px;
+  border-radius: 160px 160px 0 0;
+  background: rgba(20, 18, 14, .96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 196, 0, .25);
+  border-bottom: none;
+  box-shadow: 0 -6px 32px rgba(0, 0, 0, .5);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+
+.union-eye-menu.open::before {
+  opacity: 1;
+}
+
+/* الخلفية المعتمة */
+.union-eye-menu-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  background: rgba(0, 0, 0, .4);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+.union-eye-menu-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* كل زر */
+.union-eye-menu__item {
+  position: absolute !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: none;
+  color: #fff;
+  font: 600 7.5px/1.1 "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.3);
+  transition: transform .32s cubic-bezier(.2, .9, .3, 1.2),
+              opacity .28s ease,
+              visibility .28s;
+  box-shadow: none;
+}
+
+.union-eye-menu__item:hover i,
+.union-eye-menu__item:active i {
+  opacity: .75;
+}
+
+.union-eye-menu__item:focus-visible {
+  outline: 2px solid #ffc400;
+  outline-offset: 3px;
+}
+
+.union-eye-menu__item i {
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* ألوان الأيقونات */
+.union-eye-menu__item--eye i     { color: #35b1a2; }
+.union-eye-menu__item--request i { color: #7ec8e3; }
+.union-eye-menu__item--map i     { color: #a8e6a3; }
+.union-eye-menu__item--services i,
+.union-eye-menu__item--right i   { color: #e3a8e3; }
+.union-eye-menu__item--bag i     { color: #ffc400; }
+
+/*
+  حجم الزر 44px → نصف 22px، r=130px
+  x = 160 + r·cos(θ) − 22
+  y = 320 − r·sin(θ) − 22
+
+  eye      θ=150°: cos=-0.866 sin=0.5   → x=160-113-22=25,  y=320-65-22=233
+  request  θ=120°: cos=-0.5   sin=0.866 → x=160-65-22=73,   y=320-113-22=185
+  map      θ=90°:  cos=0      sin=1     → x=160+0-22=138,   y=320-130-22=168
+  services θ=60°:  cos=0.5    sin=0.866 → x=160+65-22=203,  y=320-113-22=185
+  bag      θ=30°:  cos=0.866  sin=0.5   → x=160+113-22=251, y=320-65-22=233
+*/
+.union-eye-menu__item--eye                        { top: 233px; left:  25px; }
+.union-eye-menu__item--request                    { top: 185px; left:  73px; }
+.union-eye-menu__item--map,
+.union-eye-menu__item--left                       { top: 168px; left: 138px; }
+.union-eye-menu__item--services,
+.union-eye-menu__item--right                      { top: 185px; left: 203px; }
+.union-eye-menu__item--bag                        { top: 233px; left: 251px; }
+
+/* عند الفتح */
+.union-eye-menu.open .union-eye-menu__item {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.union-eye-menu.open .union-eye-menu__item:nth-child(1) { transition-delay: .05s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(2) { transition-delay: .10s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(3) { transition-delay: .15s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(4) { transition-delay: .20s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(5) { transition-delay: .25s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(1) { transition-delay: .05s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(2) { transition-delay: .10s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(3) { transition-delay: .15s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(4) { transition-delay: .20s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(5) { transition-delay: .25s; }
+
+.union-eye-menu.open .union-eye-menu__item:nth-child(1) { transition-delay: .10s; }
+.union-eye-menu.open .union-eye-menu__item:nth-child(2) { transition-delay: .16s; }
+.union-eye-menu__item--services {
+  cursor: pointer;
+}
+
+.union-eye-menu__notice {
+  position: fixed;
+  z-index: 95;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 196, 0, .35);
+  border-radius: 999px;
+  background: rgba(28, 26, 20, .96);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+  color: #fff;
+  font: 700 14px/1.4 "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
+}
+
+.union-eye-menu__notice.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.bottom-nav .union-eye-nav.is-selected,
+.bottom-nav .union-eye-nav[aria-current="page"] {
+  color: #fff !important;
+  background: #000 !important;
+}
+
+.bottom-nav .union-eye-nav.is-selected::after,
+.bottom-nav .union-eye-nav[aria-current="page"]::after {
+  display: none;
+}
+
+@keyframes nav-eye-pulse {
+  0% { transform: scale(.95); opacity: .7; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+@media (max-width: 420px) {
+  .bottom-nav a,
+  .bottom-nav__item {
+    font-size: 10.5px !important;
+  }
+  .bottom-nav svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav .union-eye-ring::before,
+  .bottom-nav .union-eye-ring::after {
+    animation: none;
+  }
+  .bottom-nav .union-eye-plus,
+  .union-eye-menu,
+  .union-eye-menu-backdrop,
+  .union-eye-menu__item,
+  .union-eye-menu__notice {
+    transition-duration: .01ms;
+  }
+}

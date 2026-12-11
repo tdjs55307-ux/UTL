@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffc400">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="اتحاد العاملين">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="apple-touch-icon" href="images/icon-192.png">
+  <meta name="color-scheme" content="only light">
+  <title>منشورات المستخدمين</title>
+  <meta name="description" content="منشورات المستخدمين التي تمت الموافقة على عرضها.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="news-speech.css">
+  <style>
+    :root {
+      color-scheme: only light;
+      --ink: #1c1a14;
+      --muted: #625e51;
+      --line: #e6e1d3;
+      --font: "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh; min-height: 100dvh; margin: 0;
+      background: radial-gradient(ellipse at 10% 12%, rgba(255,196,0,.12), transparent 34%), #f8f7f3;
+      color: var(--ink); font: 16px/1.7 var(--font);
+    }
+    .page-header {
+      position: sticky; top: 0; z-index: 10; min-height: 68px; display: flex; align-items: center;
+      gap: 12px; padding: 8px 16px; background: linear-gradient(110deg, #f2ba19, #ffd242 48%, #f5bf22);
+      box-shadow: 0 3px 12px rgba(28,26,20,.12);
+    }
+    .page-header img {
+      width: 46px; height: 46px; flex: none; padding: 3px; border: 1px solid rgba(28,26,20,.14);
+      border-radius: 12px; background: #fffdf5; object-fit: contain;
+    }
+    .page-header h1 { min-width: 0; margin: 0; font-size: clamp(18px, 4.5vw, 24px); line-height: 1.3; }
+    .page-back {
+      min-height: 40px; display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+      border: 0; border-radius: 10px; background: rgba(255,255,255,.72); color: var(--ink);
+      font: 700 14px var(--font); text-decoration: none; white-space: nowrap;
+    }
+    .page-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+    main { width: min(700px, calc(100% - 28px)); margin: 16px auto 28px; }
+    .page-title-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 14px; }
+    .publish-button, .primary-button, .editor-button {
+      min-height: 42px; padding: 8px 16px; border: 0; border-radius: 11px;
+      background: linear-gradient(145deg, #ffe46a, #ffc400); color: var(--ink);
+      font: 800 15px var(--font); cursor: pointer;
+    }
+    .submission-card {
+      margin-bottom: 18px; padding: clamp(16px, 4vw, 22px); border: 1px solid var(--line);
+      border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(28,26,20,.06);
+    }
+    .submission-card[hidden], .video-editor[hidden] { display: none; }
+    .submission-card h2 { margin: 0 0 5px; font-size: 21px; }
+    .submission-card > p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .submission-form { display: grid; gap: 11px; }
+    .submission-form textarea, .submission-form input[type="text"], .submission-form input[type="number"] {
+      width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: #fff; color: var(--ink); font: 400 15px/1.6 var(--font);
+    }
+    .submission-form textarea { min-height: 92px; resize: vertical; }
+    .file-label, .editor-label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+    .file-label input, .editor-label input[type="range"] { width: 100%; }
+    .preview-stage { position: relative; overflow: hidden; border-radius: 12px; background: #111; }
+    .preview-stage video, .preview-stage img {
+      display: block; width: 100%; max-height: 420px; object-fit: contain; background: #111;
+    }
+    .preview-caption {
+      position: absolute; right: 12px; bottom: 12px; left: 12px; padding: 7px 10px;
+      border-radius: 7px; background: rgba(0,0,0,.66); color: #fff; text-align: center;
+      font-weight: 700; overflow-wrap: anywhere; pointer-events: none;
+    }
+    .video-editor { display: grid; gap: 10px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #fbfaf6; }
+    .trim-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .editor-help { margin: 0; color: var(--muted); font-size: 12px; }
+    .status { min-height: 1.5em; margin: 0; color: var(--muted); font-size: 13px; }
+    .status[data-error="true"] { color: #b42318; }
+    .publish-button:disabled, .primary-button:disabled, .editor-button:disabled { opacity: .6; cursor: wait; }
+    .publication-list { display: grid; gap: 12px; }
+    .publication, .empty-state {
+      padding: 14px; border: 1px solid var(--line); border-radius: 15px; background: #fff;
+      box-shadow: 0 8px 24px rgba(28,26,20,.06);
+    }
+    .publication h3 { margin: 0 0 4px; font-size: 17px; }
+    .publication time { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; }
+    .publication p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .publication img, .publication video {
+      display: block; width: 100%; max-height: 460px; margin-top: 10px; border-radius: 12px;
+      background: #111; object-fit: contain;
+    }
+    .publication-actions { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .publication-action {
+      min-height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
+      border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted);
+      font: 700 14px var(--font); cursor: pointer; transition: background-color .18s ease, color .18s ease;
+    }
+    .publication-action:hover { background: #f5f2e8; color: var(--ink); }
+    .publication-action.is-active { background: #edf4ff; color: #1877f2; }
+    .publication-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .publication-action-count { min-width: 1ch; font-size: 12px; }
+    .publication-action-count[hidden] { display: none; }
+    .publication-comments { display: grid; gap: 10px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .publication-comments[hidden] { display: none; }
+    .publication-comment-list { display: grid; gap: 8px; }
+    .publication-comment { padding: 2px 0; border: 0; background: transparent; }
+    .publication-comment header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; margin-bottom: 3px; }
+    .publication-comment strong { font-size: 13px; }
+    .publication-comment time { margin: 0; font-size: 11px; }
+    .publication-comment p {
+      width: fit-content; max-width: 100%; padding: 7px 11px; border-radius: 16px;
+      background: #f0f2f5; color: #1c1e21; font-size: 14px; line-height: 1.55;
+    }
+    .publication-comment-form { display: flex; gap: 8px; }
+    .publication-comment-form input {
+      min-width: 0; flex: 1; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px;
+      background: #fff; color: var(--ink); font: 400 14px var(--font);
+    }
+    .publication-comment-form button {
+      min-width: 74px; padding: 0 13px; border: 0; border-radius: 10px;
+      background: #ffc400; color: var(--ink); font: 800 14px var(--font); cursor: pointer;
+    }
+    .interaction-status:empty { display: none; min-height: 0; margin: 0; }
+    .interaction-note { margin: 0 2px 10px; color: var(--muted); font-size: 12px; }
+    .empty-state { color: var(--muted); }
+    @media (max-width: 560px) {
+      main { width: calc(100% - 18px); margin: 12px auto 22px; }
+      .page-header { gap: 8px; padding-inline: 9px; }
+      .page-header img { width: 40px; height: 40px; }
+      .page-back { min-height: 36px; gap: 3px; padding: 5px 7px; font-size: 13px; }
+      .page-title-row { margin-bottom: 10px; }
+      .publish-button { min-height: 38px; padding: 7px 14px; }
+      .publication-list { gap: 9px; }
+      .publication, .empty-state { padding: 11px; border-radius: 13px; }
+      .publication h3 { font-size: 15px; }
+      .publication time { margin-bottom: 6px; font-size: 11px; }
+      .publication > p { font-size: 14px; line-height: 1.6; }
+      .publication img, .publication video { max-height: min(52vh, 360px); margin-top: 8px; border-radius: 10px; }
+      .publication-actions { gap: 4px; margin-top: 8px; padding-top: 7px; }
+      .publication-action { min-height: 36px; gap: 5px; padding: 5px 8px; font-size: 13px; }
+      .publication-action svg { width: 17px; height: 17px; }
+      .publication-comments { gap: 8px; margin-top: 7px; padding-top: 9px; }
+      .publication-comment-form input, .publication-comment-form button { min-height: 38px; }
+      .publication-comment-form button { min-width: 62px; padding-inline: 10px; }
+    }
+    :focus-visible { outline: 3px solid #6b5200; outline-offset: 3px; }
+  </style>
+  <link rel="stylesheet" href="yellow-header.css">
+</head>
+<body>
+  <header class="page-header yellow-image-header yellow-image-header--sticky">
+    <a class="page-back" href="index.html#home" aria-label="رجوع إلى الرئيسية">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
+      <span>رجوع</span>
+    </a>
+    <img src="images/الاتحاد.png" alt="الشعار">
+    <h1>منشورات المستخدمين</h1>
+  </header>
+  <main>
+    <div class="page-title-row">
+      <button class="publish-button" id="eye-open-form" type="button" aria-expanded="false" aria-controls="eye-submission-panel">نشر</button>
+    </div>
+    <section class="submission-card" id="eye-submission-panel" aria-labelledby="submission-title" hidden>
+      <h2 id="submission-title">نشر مشاركة</h2>
+      <p>تُرسل المشاركة ومرفقاتها إلى Firebase بصورة خاصة، وتبقى قيد المراجعة ولا تظهر للعامة إلا بعد موافقة الاتحاد.</p>
+      <form class="submission-form" id="eye-submission-form">
+        <textarea name="text" placeholder="اكتب تفاصيل المشكلة أو المناشدة..." maxlength="2000" required></textarea>
+        <label class="file-label">صورة أو فيديو
+          <input id="eye-file" type="file" accept="image/*,video/*">
+        </label>
+        <div id="eye-preview"></div>
+        <div class="video-editor" id="eye-video-editor" hidden>
+          <strong>تحرير الفيديو</strong>
+          <div class="trim-row">
+            <label class="editor-label">قص البداية (ثانية)
+              <input id="eye-trim-start" type="number" min="0" step="0.1" value="0">
+            </label>
+            <label class="editor-label">قص النهاية (ثانية)
+              <input id="eye-trim-end" type="number" min="0" step="0.1">
+            </label>
+          </div>
+          <label class="editor-label">التغويش
+            <input id="eye-blur" type="range" min="0" max="12" step="1" value="0">
+          </label>
+          <label class="editor-label">كتابة تظهر على الفيديو
+            <input id="eye-overlay-text" type="text" maxlength="100" placeholder="اكتب العبارة التي تريد إضافتها">
+          </label>
+          <p class="editor-help">عاين التأثيرات، ثم احفظ النسخة المعدلة قبل الإرسال.</p>
+          <button class="editor-button" id="eye-apply-edits" type="button">معاينة وحفظ التعديلات</button>
+          <p class="status" id="eye-editor-status" role="status"></p>
+        </div>
+        <button class="primary-button" id="eye-submit" type="submit">إرسال للمراجعة</button>
+        <p class="status" id="eye-submit-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <p class="interaction-note">التفاعلات والتعليقات في هذه النسخة محفوظة على هذا المتصفح فقط.</p>
+    <div class="publication-list" id="eye-publication-list" aria-live="polite"></div>
+  </main>
+  <script src="aws-config.js"></script>
+  <script src="aws-api.js"></script>
+  <script src="popup-announcement.js"></script>
+  <script src="site-content.js"></script>
+  <script src="registration.js"></script>
+  <script src="news-speech.js"></script>
+  <script src="video-editor.js"></script>
+  <script src="union-eye.js"></script>
+  <script src="language.js"></script>
+</body>
+</html>
