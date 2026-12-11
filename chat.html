@@ -149,7 +149,7 @@
       touch-action: pan-y;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding: 16px max(14px, env(safe-area-inset-right, 0px)) 8px max(14px, env(safe-area-inset-left, 0px));
+      padding: 16px max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px));
       background: transparent;
     }
     .conversation::-webkit-scrollbar { width: 0; height: 0; display: none; }
@@ -449,7 +449,12 @@
       box-shadow: 0 -4px 16px rgba(16,24,40,.06);
       backdrop-filter: blur(12px);
     }
+    .composer-inner {
+      display: flex; align-items: flex-end; gap: 8px;
+      max-width: 900px; margin: 0 auto;
+    }
     .composer-row { position: relative; display: flex; align-items: flex-end; gap: 8px; max-width: 900px; margin: 0 auto; }
+    .composer > #attach-btn, .composer > #attach-input { flex: none; }
     .composer-row.recording { align-items: center; }
     .input-wrap {
       flex: 1; min-width: 0;
@@ -612,6 +617,63 @@
     #send-btn svg { width: 18px; height: 18px; }
     .image-actions { display: flex; gap: 6px; align-items: center; }
 
+    /* تأثير الضغط المطوّل */
+    .message.long-pressed {
+      animation: long-press-flash .6s ease;
+    }
+    @keyframes long-press-flash {
+      0%   { filter: brightness(1); }
+      30%  { filter: brightness(.7); transform: scale(.97); }
+      70%  { filter: brightness(.85); transform: scale(.98); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+
+    /* ---------- reply bar ---------- */
+    .reply-bar {
+      display: none; align-items: center; gap: 8px;
+      padding: 6px 10px; margin: 0 auto 0;
+      max-width: 900px; width: 100%;
+      background: #f0f4ff;
+      border-right: 3px solid #d7ad32;
+      font-size: 13px; border-radius: 6px 6px 0 0;
+    }
+    .reply-bar.open { display: flex; }
+    .reply-bar-text { flex: 1; min-width: 0; }
+    .reply-bar-name { font-weight: 700; color: #1c1a14; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reply-bar-preview { color: #5d5a4c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: 12px; }
+    .reply-cancel { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: #dde3f0; color: #374151; font: 700 14px/24px sans-serif; cursor: pointer; }
+    /* reply quote inside message bubble */
+    .reply-quote {
+      display: block; width: 100%; margin-bottom: 5px; padding: 5px 8px;
+      background: rgba(0,0,0,.07); border-radius: 7px;
+      border-right: 2px solid #d7ad32;
+      font-size: 12px; line-height: 1.4; cursor: pointer;
+      text-decoration: none; color: inherit;
+    }
+    .reply-quote:hover { background: rgba(0,0,0,.12); }
+    .reply-quote-name { font-weight: 700; display: block; margin-bottom: 1px; }
+    .reply-quote-text { opacity: .75; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .message.mine .reply-quote { background: rgba(255,255,255,.18); border-color: #f0c040; }
+    /* attach button */
+    #attach-btn { order: 0; width: 34px; height: 34px; }
+    #attach-btn svg { width: 18px; height: 18px; }
+    /* image preview bar */
+    .image-preview-bar {
+      display: none; align-items: center; gap: 8px;
+      padding: 6px 10px; margin: 0 auto 0;
+      max-width: 900px; width: 100%;
+      background: #f8f9fa; border-top: 1px solid var(--line);
+    }
+    .image-preview-bar.open { display: flex; }
+    .image-preview-bar img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #eee; }
+    .image-preview-bar video { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #000; }
+    .image-preview-label { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .image-preview-remove { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: #e5e7eb; color: #374151; font: 700 14px/24px sans-serif; cursor: pointer; }
+    /* save button on images in chat */
+    .img-save-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 3px 9px; border-radius: 6px; background: rgba(0,0,0,.07); color: inherit; font-size: 11px; text-decoration: none; }
+    .img-save-link:hover { background: rgba(0,0,0,.14); }
+    .message.mine .img-save-link { background: rgba(255,255,255,.2); }
+
     /* ---------- bottom nav ---------- */
     .bottom-nav {
       flex: none;
@@ -710,7 +772,25 @@
   </div>
 
   <form class="composer" id="chat-form" autocomplete="off">
-    <fieldset id="chat-fields" disabled style="border:0;margin:0;padding:0;min-width:0">
+    <div class="image-preview-bar" id="image-preview-bar">
+      <img id="image-preview-thumb" src="" alt="معاينة" hidden>
+      <video id="image-preview-video" muted playsinline hidden style="pointer-events:none"></video>
+      <span class="image-preview-label" id="image-preview-label"></span>
+      <button type="button" class="image-preview-remove" id="image-preview-remove" aria-label="إزالة المرفق">✕</button>
+    </div>
+    <div class="reply-bar" id="reply-bar">
+      <div class="reply-bar-text">
+        <span class="reply-bar-name" id="reply-bar-name"></span>
+        <span class="reply-bar-preview" id="reply-bar-preview"></span>
+      </div>
+      <button type="button" class="reply-cancel" id="reply-cancel" aria-label="إلغاء الرد">✕</button>
+    </div>
+    <input type="file" id="attach-input" accept="image/*,video/*" hidden aria-hidden="true">
+    <div class="composer-inner">
+    <button class="round-btn" id="attach-btn" type="button" aria-label="إرفاق صورة أو فيديو">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.41 17.41a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <fieldset id="chat-fields" disabled style="border:0;margin:0;padding:0;min-width:0;flex:1;min-width:0">
       <div class="composer-row" id="composer-row">
         <div class="input-wrap" id="input-wrap">
           <textarea id="message-text" name="message" rows="1" maxlength="500" placeholder="اكتب رسالة" aria-label="رسالتك"></textarea>
@@ -735,6 +815,7 @@
         </button>
       </div>
     </fieldset>
+    </div><!-- /composer-inner -->
     <p class="voice-status" id="voice-status" role="status" aria-live="polite"></p>
   </form>
 
@@ -1123,12 +1204,15 @@
     }
 
     let recordingInProgress = false;
+    var pendingMediaFile = null;
+    var pendingMediaObjectUrl = null;
     function updateButtons() {
       const hasText = messageText.value.trim().length > 0;
-      const hasContent = hasText;
+      const hasPendingMedia = !!pendingMediaFile;
+      const hasContent = hasText || hasPendingMedia;
       sendBtn.hidden = !(hasContent || recordingInProgress);
       sendBtn.disabled = false;
-      recordBtn.hidden = false;
+      recordBtn.hidden = hasPendingMedia;
       sendBtn.classList.toggle('is-empty', !hasContent && !recordingInProgress);
     }
     function autoGrow() {
@@ -1145,7 +1229,101 @@
 
     updateButtons();
 
-    function scrollBottom() { conversation.scrollTop = conversation.scrollHeight; }
+    function scrollBottom(smooth) {
+      if (smooth) {
+        conversation.scrollTo({ top: conversation.scrollHeight, behavior: 'smooth' });
+      } else {
+        conversation.scrollTop = conversation.scrollHeight;
+      }
+    }
+
+    // حساب ارتفاع شريط الكتابة وتعويضه كـ padding-bottom على حاوية الرسائل
+    var composer = document.querySelector('.composer');
+    function updateConversationPadding() {
+      if (!composer) return;
+      var h = composer.getBoundingClientRect().height;
+      conversation.style.paddingBottom = (h + 12) + 'px';
+    }
+    // تحديث فوري وعند تغيّر حجم شريط الكتابة (عند كتابة نص متعدد الأسطر)
+    updateConversationPadding();
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        updateConversationPadding();
+      }).observe(composer);
+    }
+    window.addEventListener('resize', updateConversationPadding);
+
+    // ===== Reply =====
+    var replyTo = null;
+    var replyBar = document.getElementById('reply-bar');
+    var replyBarName = document.getElementById('reply-bar-name');
+    var replyBarPreview = document.getElementById('reply-bar-preview');
+    var replyCancelBtn = document.getElementById('reply-cancel');
+
+    function setReply(msg) {
+      replyTo = msg ? {
+        messageId: msg.messageId,
+        name: msg.name || '',
+        text: msg.text || (msg.audioKey ? '🎤 بصمة صوتية' : msg.photoUrl ? '🖼 صورة' : '')
+      } : null;
+      if (replyTo) {
+        replyBarName.textContent = replyTo.name;
+        replyBarPreview.textContent = replyTo.text;
+        replyBar.classList.add('open');
+      } else {
+        replyBar.classList.remove('open');
+      }
+      updateConversationPadding();
+    }
+    replyCancelBtn.addEventListener('click', function () { setReply(null); });
+
+    // ===== Attach media =====
+    var attachInput = document.getElementById('attach-input');
+    var attachBtn = document.getElementById('attach-btn');
+    var imagePreviewBar = document.getElementById('image-preview-bar');
+    var imagePreviewThumb = document.getElementById('image-preview-thumb');
+    var imagePreviewVideo = document.getElementById('image-preview-video');
+    var imagePreviewLabel = document.getElementById('image-preview-label');
+    var imagePreviewRemove = document.getElementById('image-preview-remove');
+
+    function clearPendingMedia() {
+      pendingMediaFile = null;
+      if (pendingMediaObjectUrl) { URL.revokeObjectURL(pendingMediaObjectUrl); pendingMediaObjectUrl = null; }
+      imagePreviewBar.classList.remove('open');
+      imagePreviewThumb.hidden = true;
+      imagePreviewVideo.hidden = true;
+      updateConversationPadding();
+      updateButtons();
+    }
+
+    // attach-btn خارج fieldset — يعمل مباشرة
+    attachBtn.addEventListener('click', function () { attachInput.click(); });
+    attachInput.addEventListener('change', function () {
+      var file = attachInput.files && attachInput.files[0];
+      attachInput.value = '';
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) { voiceStatus.textContent = 'الحجم يتجاوز 20 ميغابايت.'; return; }
+      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+        voiceStatus.textContent = 'نوع الملف غير مدعوم.'; return;
+      }
+      if (pendingMediaObjectUrl) URL.revokeObjectURL(pendingMediaObjectUrl);
+      pendingMediaFile = file;
+      pendingMediaObjectUrl = URL.createObjectURL(file);
+      imagePreviewLabel.textContent = file.name;
+      if (file.type.startsWith('image/')) {
+        imagePreviewThumb.src = pendingMediaObjectUrl;
+        imagePreviewThumb.hidden = false;
+        imagePreviewVideo.hidden = true;
+      } else {
+        imagePreviewVideo.src = pendingMediaObjectUrl;
+        imagePreviewVideo.hidden = false;
+        imagePreviewThumb.hidden = true;
+      }
+      imagePreviewBar.classList.add('open');
+      updateConversationPadding();
+      updateButtons();
+    });
+    imagePreviewRemove.addEventListener('click', clearPendingMedia);
 
     function formatVoiceTime(seconds) {
       const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
@@ -1541,6 +1719,24 @@
         });
         actions.appendChild(deleteButton);
       }
+      // زر الرد
+      (function () {
+        const replyButton = document.createElement('button');
+        replyButton.type = 'button';
+        replyButton.className = 'message-action';
+        replyButton.setAttribute('aria-label', 'رد على الرسالة');
+        replyButton.title = 'رد';
+        replyButton.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15 3 9l6-6"/><path d="M3 9h13a4 4 0 0 1 0 8h-1"/></svg>';
+        replyButton.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (typeof setReply === 'function') {
+            setReply(message);
+            const msgTextEl = document.getElementById('message-text');
+            if (msgTextEl) msgTextEl.focus();
+          }
+        });
+        actions.appendChild(replyButton);
+      }());
       item.appendChild(actions);
       item.appendChild(status);
       item.addEventListener('click', function (event) {
@@ -1550,6 +1746,41 @@
         closeEmojiPickers(null);
         if (!open) item.classList.add('show-actions');
       });
+
+      // ضغط مطوّل → بطاقة الحذف مباشرة
+      (function () {
+        var holdTimer = null;
+        var HOLD_MS = 550;
+
+        function startHold(e) {
+          if (e.target.closest('.message-actions, .voice-player, img, audio, button, a')) return;
+          holdTimer = setTimeout(function () {
+            holdTimer = null;
+            // اهتزاز خفيف على الموبايل
+            if (navigator.vibrate) navigator.vibrate(40);
+            // ظلّل الرسالة مؤقتاً
+            item.classList.add('long-pressed');
+            setTimeout(function () { item.classList.remove('long-pressed'); }, 600);
+            // افتح بطاقة الحذف مباشرة إذا كان المستخدم يملك صلاحية الحذف
+            if (canDelete) {
+              openDeleteDialog(message, function () {
+                onDelete(status);
+              });
+            }
+          }, HOLD_MS);
+        }
+
+        function cancelHold() {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        }
+
+        item.addEventListener('pointerdown', startHold);
+        item.addEventListener('pointerup', cancelHold);
+        item.addEventListener('pointercancel', cancelHold);
+        item.addEventListener('pointermove', cancelHold);
+        // منع قائمة السياق الافتراضية على موبايل
+        item.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      }());
     }
 
     /* ==================================================================
@@ -1604,7 +1835,12 @@
           province: typeof raw.province === 'string' ? raw.province.slice(0, 40) : '',
           avatar: typeof raw.avatar === 'string' ? raw.avatar : '',
           reactions: raw.reactions && typeof raw.reactions === 'object' ? raw.reactions : {},
-          deleted: raw.deleted === true
+          deleted: raw.deleted === true,
+          replyTo: raw.replyTo && typeof raw.replyTo === 'object' ? {
+            messageId: typeof raw.replyTo.messageId === 'string' ? raw.replyTo.messageId : '',
+            name: typeof raw.replyTo.name === 'string' ? raw.replyTo.name.slice(0, 80) : '',
+            text: typeof raw.replyTo.text === 'string' ? raw.replyTo.text.slice(0, 100) : ''
+          } : null
         };
       }
 
@@ -1665,12 +1901,37 @@
           const mine = message.uid === mySendUid;
           const item = document.createElement('li');
           item.className = 'message ' + (mine ? 'mine' : 'other');
+          item.dataset.msgId = message.messageId;
           const userColor = message.color || (message.uid === 'union' ? '#1c1a14' : colorFor(message.name));
           item.style.setProperty('--user-color', userColor);
           item.appendChild(createSenderHeader(
             message,
             !isAdminMode && message.uid === myRealUid ? window.siteUserProfile : null
           ));
+          // عرض الاقتباس (رد على رسالة)
+          if (message.replyTo && message.replyTo.messageId) {
+            const quote = document.createElement('a');
+            quote.className = 'reply-quote';
+            quote.href = '#';
+            const quoteName = document.createElement('span');
+            quoteName.className = 'reply-quote-name';
+            quoteName.textContent = message.replyTo.name || '';
+            const quoteText = document.createElement('span');
+            quoteText.className = 'reply-quote-text';
+            quoteText.textContent = message.replyTo.text || '';
+            quote.appendChild(quoteName);
+            quote.appendChild(quoteText);
+            quote.addEventListener('click', function (e) {
+              e.preventDefault();
+              const target = document.querySelector('[data-msg-id="' + message.replyTo.messageId + '"]');
+              if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                target.style.boxShadow = '0 0 0 3px #d7ad32';
+                setTimeout(function () { target.style.boxShadow = ''; }, 1500);
+              }
+            });
+            item.appendChild(quote);
+          }
           if (hasText) {
             const text = document.createElement('p');
             text.textContent = message.text;
@@ -1699,6 +1960,21 @@
               });
             }
             item.appendChild(image);
+            // زر حفظ الصورة
+            (function (imgUrl) {
+              const saveLink = document.createElement('a');
+              saveLink.className = 'img-save-link';
+              saveLink.textContent = '⬇ حفظ الصورة';
+              saveLink.download = 'chat-' + Date.now() + '.jpg';
+              if (imgUrl) {
+                saveLink.href = imgUrl;
+              } else {
+                resolveMediaUrl(message.photoUrl, imageUrlCache).then(function (url) {
+                  saveLink.href = url;
+                });
+              }
+              item.appendChild(saveLink);
+            }(message.photoUrl.indexOf('data:') === 0 || validHttpUrl(message.photoUrl) ? message.photoUrl : null));
           }
           if (hasAudio) {
             const audio = document.createElement('audio');
@@ -2151,7 +2427,8 @@
       chatForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         const text = messageText.value.trim();
-        if (!text) return;
+        const hasPendingMedia = !!pendingMediaFile;
+        if (!text && !hasPendingMedia) return;
         if (!displayName && !isAdminMode) { askName(); return; }
         if (!isAdminMode && window.SiteContent) {
           try {
@@ -2179,6 +2456,40 @@
           return;
         }
         sendBtn.disabled = true;
+        // رفع ملف مرفق إن وُجد
+        if (hasPendingMedia) {
+          const fileToUpload = pendingMediaFile;
+          clearPendingMedia();
+          voiceStatus.textContent = 'جارٍ رفع الملف...';
+          try {
+            const profileInfo = currentMessageProfileInfo();
+            const uploaded = await api.uploadMedia(fileToUpload, 'media');
+            const mediaPayload = {
+              text: text || '',
+              name: isAdminMode ? 'اتحاد العاملين' : displayName,
+              uid: mySendUid,
+              color: displayColor,
+              profession: profileInfo.profession,
+              province: profileInfo.province,
+              photoKey: uploaded.key,
+              photoUrl: uploaded.key
+            };
+            if (typeof replyTo !== 'undefined' && replyTo) { mediaPayload.replyTo = replyTo; setReply(null); }
+            await api.sendMessage(chatId, mediaPayload);
+            messageText.value = ''; autoGrow(); updateButtons();
+            errorNotice.hidden = true;
+            voiceStatus.textContent = '';
+            await pollOnce(); scrollBottom();
+          } catch (error) {
+            showError('تعذر رفع الملف: ' + apiErrorText(error), error);
+            voiceStatus.textContent = '';
+          } finally {
+            sendBtn.disabled = false;
+            messageText.focus();
+          }
+          return;
+        }
+        // إرسال نص عادي
         try {
           const profileInfo = currentMessageProfileInfo();
           const payload = {
@@ -2190,6 +2501,7 @@
             province: profileInfo.province,
             photoKey: myAvatarKey() || undefined
           };
+          if (typeof replyTo !== 'undefined' && replyTo) { payload.replyTo = replyTo; setReply(null); }
           await api.sendMessage(chatId, payload);
           messageText.value = '';
           autoGrow();
