@@ -973,6 +973,22 @@
     const imageUrlCache = new Map(); /* mediaKey -> Promise<url> */
     const avatarUrlCache = new Map(); /* photoKey -> Promise<url> (صورة المرسل) */
 
+    // دالة مشتركة — تُعرَّف هنا حتى تكون متاحة لكل الكود
+    function resolveMediaUrl(key, cache) {
+      if (!key) return Promise.reject(new Error('مفتاح فارغ'));
+      let req = cache.get(key);
+      if (!req) {
+        const apiObj = window.UnionAPI;
+        if (!apiObj || typeof apiObj.mediaUrl !== 'function') {
+          return Promise.reject(new Error('API غير متاح'));
+        }
+        req = apiObj.mediaUrl(key);
+        cache.set(key, req);
+        req.catch(function () { cache.delete(key); });
+      }
+      return req;
+    }
+
     function microphoneSetupError() {
       if (!window.isSecureContext) return 'يحتاج الميكروفون إلى اتصال آمن. افتح الموقع عبر HTTPS أو localhost.';
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
@@ -2377,7 +2393,12 @@
       }
       tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
-          setMode(tab.dataset.mode);
+          const nextMode = tab.dataset.mode;
+          // الدردشة الخاصة تتطلب تسجيلاً للمستخدم العادي
+          if (nextMode === 'private' && !isAdminMode) {
+            if (typeof window.requireSiteProfile === 'function' && !window.requireSiteProfile()) return;
+          }
+          setMode(nextMode);
         });
       });
       setMode('public');
@@ -2463,7 +2484,8 @@
           voiceStatus.textContent = 'جارٍ رفع الملف...';
           try {
             const profileInfo = currentMessageProfileInfo();
-            const uploaded = await api.uploadMedia(fileToUpload, 'media');
+            const mediaKind = fileToUpload.type.startsWith('video/') ? 'media' : 'image';
+            const uploaded = await api.uploadMedia(fileToUpload, mediaKind);
             const mediaPayload = {
               text: text || '',
               name: isAdminMode ? 'اتحاد العاملين' : displayName,
