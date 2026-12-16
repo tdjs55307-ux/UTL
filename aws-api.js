@@ -237,6 +237,20 @@
     },
 
     // --- أدوات ---
-    pairChatId: pairChatId
+    pairChatId: pairChatId,
+
+    // --- reactions وتعليقات المنشورات ---
+    reactNews: function (newsId, kind) {
+      return request('POST', '/news/react', { newsId: newsId, uid: getUid(), kind: kind });
+    },
+    getNewsReactions: function (newsId) {
+      return request('GET', '/news/react?newsId=' + encodeURIComponent(newsId));
+    },
+    getNewsComments: function (newsId) {
+      return request('GET', '/news/comments?newsId=' + encodeURIComponent(newsId));
+    },
+    postNewsComment: function (newsId, text, name) {
+      return request('POST', '/news/comments', { newsId: newsId, uid: getUid(), name: name || 'مستخدم', text: text });
+    }
   };
 })();
