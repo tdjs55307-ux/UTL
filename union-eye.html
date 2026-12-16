@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="اتحاد العاملين">
   <link rel="manifest" href="site.webmanifest">
   <link rel="apple-touch-icon" href="images/icon-192.png">
-  <meta name="color-scheme" content="only light">
+  <meta name="color-scheme" content="light dark">
   <title>منشورات المستخدمين</title>
   <meta name="description" content="منشورات المستخدمين التي تمت الموافقة على عرضها.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -152,6 +152,8 @@
     :focus-visible { outline: 3px solid #6b5200; outline-offset: 3px; }
   </style>
   <link rel="stylesheet" href="yellow-header.css">
+  <link rel="stylesheet" href="dark-mode.css">
+  <script>(function(){var t=localStorage.getItem('union-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body>
   <header class="page-header yellow-image-header yellow-image-header--sticky">
@@ -161,6 +163,7 @@
     </a>
     <img src="images/الاتحاد.png" alt="الشعار">
     <h1>منشورات المستخدمين</h1>
+    <button data-theme-toggle type="button" style="margin-inline-start:auto;">🌙</button>
   </header>
   <main>
     <div class="page-title-row">
@@ -211,5 +214,6 @@
   <script src="video-editor.js"></script>
   <script src="union-eye.js"></script>
   <script src="language.js"></script>
+  <script src="dark-mode.js"></script>
 </body>
 </html>
