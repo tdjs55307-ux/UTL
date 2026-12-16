@@ -557,6 +557,27 @@
 
   footer { border-top: 1px solid var(--line); padding-block: 28px; color: var(--muted); font-size: 15px; }
   body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+
+  /* ===== بطاقات الأخبار في الرئيسية ===== */
+  .home-news-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 16px; border-radius: 16px;
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(16,24,40,.05);
+    text-decoration: none; color: inherit;
+    transition: box-shadow .18s ease;
+  }
+  .home-news-card:active { box-shadow: 0 1px 4px rgba(16,24,40,.08); }
+  .home-news-card-logo {
+    flex: none; width: 40px; height: 40px; padding: 3px;
+    border: 1px solid var(--line); border-radius: 50%;
+    background: #fffdf5; object-fit: contain;
+  }
+  .home-news-card-body { min-width: 0; flex: 1; }
+  .home-news-card-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .home-news-card-body-text { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .home-news-card-date { display: block; margin-top: 5px; color: #a06b00; font-size: 11.5px; font-weight: 600; }
+  #home-news-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 24px 0; }
   .bottom-nav {
     position: fixed; z-index: 25; right: 0; bottom: 0; left: 0;
     height: calc(60px + env(safe-area-inset-bottom, 0px));
@@ -892,6 +913,8 @@
   }
 </style>
 <link rel="stylesheet" href="bottom-nav.css">
+<link rel="stylesheet" href="dark-mode.css">
+<script>(function(){var t=localStorage.getItem('union-theme')||((window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body>
 <script>
@@ -954,6 +977,17 @@
         <button class="home-gallery-about" id="utk-about-open" type="button" aria-haspopup="dialog" aria-controls="utk-about-dialog">اعرف عنها</button>
       </figure>
     </div>
+  </div>
+</section>
+
+<!-- ===== قسم آخر الأخبار — بعد الغاليري ===== -->
+<section id="home-news" style="padding:12px 0 4px;">
+  <div class="wrap" style="max-width:860px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;">
+      <h2 style="margin:0;font-size:20px;">آخر الأخبار</h2>
+      <a href="news.html" style="font-size:13px;color:#a06b00;font-weight:700;text-decoration:none;white-space:nowrap;">عرض الكل ←</a>
+    </div>
+    <div id="home-news-list" style="display:grid;gap:10px;"></div>
   </div>
 </section>
 
@@ -1095,6 +1129,11 @@
     <hr>
     <a href="#union-info" data-go="union-info"><span class="drawer-link-icon"><i class="bi bi-bank"></i></span>التعريف بالاتحاد وطبيعته القانونية</a>
     <a href="#contact" data-go="contact"><span class="drawer-link-icon"><i class="bi bi-telephone"></i></span>تواصل معنا</a>
+    <hr>
+    <button data-theme-toggle type="button" style="display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;border:0;border-radius:10px;background:transparent;color:inherit;font:600 15px var(--font-body);cursor:pointer;text-align:right;" aria-label="تفعيل الوضع الليلي">
+      <span class="drawer-link-icon" style="font-size:19px;">🌙</span>
+      <span id="drawer-theme-label">الوضع الليلي</span>
+    </button>
   </nav>
   <footer class="drawer-footer" id="drawer-footer" hidden>
     <button class="drawer-logout" id="drawer-logout" type="button">تسجيل الخروج</button>
@@ -1111,15 +1150,6 @@
 </div>
 
 <main>
-  <section class="hero" id="home">
-    <div class="wrap">
-      <p class="kicker">اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق</p>
-      <h1>نحن اتحاد نقابات العاملين في <span>النقل والسياحة وخدماتها في العراق</span></h1>
-      <p>يجمع الاتحاد العاملين في هذه القطاعات، ويعمل على تعزيز التعاون بينهم والتعريف بقضاياهم واحتياجاتهم.</p>
-      <a class="btn" href="#about" data-go="about">تعرّف على الاتحاد</a>
-    </div>
-  </section>
-
   <section id="about">
     <div class="wrap">
       <h2>من نحن</h2>
@@ -1447,13 +1477,14 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"></path></svg>
     <span>الرئيسية</span>
   </a>
-  <a class="bottom-nav__item" href="news.html" aria-label="آخر الأخبار">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h14a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2V5ZM8 9h8M8 13h8M8 17h5M4 8H2v10a2 2 0 0 0 2 2"></path></svg>
-    <span>آخر الأخبار</span>
+  <a class="bottom-nav__item" href="news.html" aria-label="AI مساعدك">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3h-1v1a4 4 0 0 1-8 0v-1H7a3 3 0 0 1-3-3v-2a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4zm0 6a1 1 0 0 0-1 1v6a1 1 0 0 0 2 0V9a1 1 0 0 0-1-1zm-3 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+    <span>AI مساعدك</span>
   </a>
-  <a class="bottom-nav__item" href="chat.html" aria-label="دردشة">
+  <a class="bottom-nav__item" href="chat.html" aria-label="دردشة" style="position:relative">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.3 8.3 0 0 1-4-.9L3 21l1.9-5.5a8.3 8.3 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5Z"></path></svg>
     <span>دردشة</span>
+    <span id="chat-nav-badge" hidden style="position:absolute;top:2px;inset-inline-start:calc(50% + 5px);min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#d71920;color:#fff;font:800 10px/18px 'Tajawal',sans-serif;text-align:center;border:2px solid #fff;display:none;"></span>
   </a>
   <a class="union-eye-nav" href="union-eye.html" aria-label="فتح القائمة">
     <span class="union-eye-ring" aria-hidden="true"></span>
@@ -2189,9 +2220,447 @@
   catch (error) { console.error('Could not record this local visit.', error); }
   renderBreakingNews();
   window.addEventListener('union-local-content-changed', renderBreakingNews);
+
+  /* ===== عارض الصور (تكبير + تقريب) ===== */
+  (function () {
+    var viewer = document.createElement('div');
+    viewer.style.cssText = 'display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:center;touch-action:none;';
+    var img = document.createElement('img');
+    img.style.cssText = 'max-width:100%;max-height:90vh;object-fit:contain;border-radius:8px;user-select:none;touch-action:none;transform-origin:center;transition:transform .15s ease;';
+    var closeBtn = document.createElement('button');
+    closeBtn.textContent = '✕';
+    closeBtn.style.cssText = 'position:absolute;top:16px;right:16px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer;';
+    viewer.appendChild(img);
+    viewer.appendChild(closeBtn);
+    document.body.appendChild(viewer);
+    var scale = 1, lastDist = 0, startX = 0, startY = 0, tx = 0, ty = 0, ltx = 0, lty = 0;
+    function applyTransform() { img.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+scale+')'; }
+    function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    img.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 2) { lastDist = dist(e.touches); }
+      else if (e.touches.length === 1) { startX = e.touches[0].clientX - ltx; startY = e.touches[0].clientY - lty; }
+    }, {passive:true});
+    img.addEventListener('touchmove', function(e) {
+      e.preventDefault();
+      if (e.touches.length === 2) {
+        var d = dist(e.touches); scale = Math.min(5, Math.max(1, scale * d / lastDist)); lastDist = d; applyTransform();
+      } else if (e.touches.length === 1 && scale > 1) {
+        tx = e.touches[0].clientX - startX; ty = e.touches[0].clientY - startY; applyTransform();
+      }
+    }, {passive:false});
+    img.addEventListener('touchend', function() { ltx = tx; lty = ty; if (scale <= 1) { scale=1; tx=0; ty=0; ltx=0; lty=0; applyTransform(); } });
+    img.addEventListener('dblclick', function() { scale = scale > 1 ? 1 : 2.5; tx=0; ty=0; ltx=0; lty=0; applyTransform(); });
+    function close() { viewer.style.display='none'; img.src=''; scale=1; tx=0; ty=0; ltx=0; lty=0; applyTransform(); document.body.style.overflow=''; }
+    closeBtn.addEventListener('click', close);
+    viewer.addEventListener('click', function(e) { if (e.target === viewer) close(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close(); });
+    window._openImageViewer = function(src) { img.src = src; viewer.style.display='flex'; document.body.style.overflow='hidden'; };
+  }());
+
+  function timeAgo(ts) {
+    var diff = Math.floor((Date.now() - ts) / 1000);
+    if (diff < 60) return 'الآن';
+    if (diff < 3600) return 'منذ ' + Math.floor(diff/60) + ' د';
+    if (diff < 86400) return 'منذ ' + Math.floor(diff/3600) + ' س';
+    if (diff < 86400*30) return 'منذ ' + Math.floor(diff/86400) + ' يوم';
+    return new Date(ts).toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'numeric'});
+  }
+
+  /* ===== مشغل فيديو مخصص للأخبار ===== */
+  function createVideoPlayer(videoEl) {
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;background:#000;border-radius:0 0 14px 14px;overflow:hidden;';
+
+    videoEl.style.cssText = 'display:block;width:100%;max-height:300px;object-fit:contain;background:#000;';
+    videoEl.preload = 'metadata';
+    videoEl.playsInline = true;
+    wrap.appendChild(videoEl);
+
+    // طبقة التحكم
+    var controls = document.createElement('div');
+    controls.style.cssText = 'position:absolute;bottom:0;left:0;right:0;padding:8px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.72));display:flex;flex-direction:column;gap:6px;';
+
+    // شريط التقدم — يدعم اللمس والسحب
+    var progressWrap = document.createElement('div');
+    progressWrap.style.cssText = 'position:relative;height:5px;background:rgba(255,255,255,.25);border-radius:4px;cursor:pointer;touch-action:none;direction:ltr;';
+    var progressBar = document.createElement('div');
+    progressBar.style.cssText = 'height:100%;width:0%;background:#ffc400;border-radius:4px;pointer-events:none;';
+    var thumb = document.createElement('div');
+    thumb.style.cssText = 'position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#ffc400;box-shadow:0 0 6px rgba(255,196,0,.7);pointer-events:none;';
+    progressWrap.appendChild(progressBar);
+    progressWrap.appendChild(thumb);
+
+    var btns = document.createElement('div');
+    btns.style.cssText = 'display:flex;align-items:center;gap:10px;';
+
+    var playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.style.cssText = 'width:38px;height:38px;border:0;border-radius:50%;background:#ffc400;color:#1c1a14;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;box-shadow:0 2px 10px rgba(255,196,0,.45);';
+    playBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+
+    var timeEl = document.createElement('span');
+    timeEl.style.cssText = 'color:#fff;font-size:12px;font-variant-numeric:tabular-nums;flex:1;direction:ltr;';
+    timeEl.textContent = '0:00 / 0:00';
+
+    var muteBtn = document.createElement('button');
+    muteBtn.type = 'button';
+    muteBtn.style.cssText = 'width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;';
+    muteBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+
+    var fullBtn = document.createElement('button');
+    fullBtn.type = 'button';
+    fullBtn.style.cssText = 'width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;';
+    fullBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+
+    btns.appendChild(playBtn);
+    btns.appendChild(timeEl);
+    btns.appendChild(muteBtn);
+    btns.appendChild(fullBtn);
+    controls.appendChild(progressWrap);
+    controls.appendChild(btns);
+    wrap.appendChild(controls);
+
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,.18);';
+    overlay.innerHTML = '<div style="width:60px;height:60px;border-radius:50%;background:#ffc400;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,196,0,.5);"><svg width="26" height="26" viewBox="0 0 24 24" fill="#1c1a14"><path d="M8 5v14l11-7z"/></svg></div>';
+    wrap.appendChild(overlay);
+
+    function fmt(s) { s=Math.floor(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+    function updateTime() {
+      timeEl.textContent = fmt(videoEl.currentTime)+' / '+fmt(videoEl.duration);
+      var pct = videoEl.duration ? videoEl.currentTime/videoEl.duration*100 : 0;
+      progressBar.style.width = pct+'%';
+      thumb.style.left = pct+'%';
+    }
+    function setPlayIcon(p) {
+      playBtn.innerHTML = p
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    }
+    function seekTo(clientX) {
+      if (!videoEl.duration) return;
+      var r = progressWrap.getBoundingClientRect();
+      var pct = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      videoEl.currentTime = pct * videoEl.duration;
+    }
+
+    // سحب شريط التقدم — لمس وماوس
+    var dragging = false;
+    progressWrap.addEventListener('mousedown', function(e) { dragging=true; seekTo(e.clientX); });
+    document.addEventListener('mousemove', function(e) { if (dragging) seekTo(e.clientX); });
+    document.addEventListener('mouseup', function() { dragging=false; });
+    progressWrap.addEventListener('touchstart', function(e) { dragging=true; seekTo(e.touches[0].clientX); }, {passive:true});
+    progressWrap.addEventListener('touchmove', function(e) { if (dragging) { e.preventDefault(); seekTo(e.touches[0].clientX); } }, {passive:false});
+    progressWrap.addEventListener('touchend', function() { dragging=false; });
+
+    overlay.addEventListener('click', function() { overlay.style.display='none'; videoEl.play(); });
+    playBtn.addEventListener('click', function() { if (videoEl.paused) videoEl.play(); else videoEl.pause(); });
+    videoEl.addEventListener('play', function() { setPlayIcon(true); overlay.style.display='none'; });
+    videoEl.addEventListener('pause', function() { setPlayIcon(false); });
+    videoEl.addEventListener('ended', function() { setPlayIcon(false); overlay.style.display='flex'; videoEl.currentTime=0; });
+    videoEl.addEventListener('timeupdate', updateTime);
+    videoEl.addEventListener('loadedmetadata', updateTime);
+    muteBtn.addEventListener('click', function() {
+      videoEl.muted=!videoEl.muted;
+      muteBtn.style.background = videoEl.muted ? 'rgba(255,196,0,.35)' : 'rgba(255,255,255,.15)';
+    });
+    fullBtn.addEventListener('click', function() {
+      if (wrap.requestFullscreen) wrap.requestFullscreen();
+      else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+    });
+
+    return wrap;
+  }
+
+  /* ===== عرض آخر الأخبار في الرئيسية — منشورات كاملة ===== */
+  function renderHomeNews() {
+    try {
+      var list = document.getElementById('home-news-list');
+      if (!list) return;
+      var news = window.SiteContent.load().news || [];
+      list.innerHTML = '';
+      if (!news.length) {
+        list.innerHTML = '<p style="text-align:center;color:var(--muted);padding:24px 0;font-size:14px;">لا توجد أخبار حالياً.</p>';
+        return;
+      }
+      var allNews = news.slice().reverse();
+      allNews.forEach(function (item) {
+        var article = document.createElement('article');
+        article.style.cssText = 'background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(16,24,40,.05);overflow:hidden;';
+
+        // الهيدر
+        var header = document.createElement('div');
+        header.style.cssText = 'display:flex;align-items:center;gap:12px;padding:14px 16px 10px;';
+        var logo = document.createElement('img');
+        logo.src = 'images/الاتحاد.png';
+        logo.alt = '';
+        logo.style.cssText = 'width:32px;height:32px;border-radius:50%;border:1px solid var(--line);padding:2px;object-fit:contain;background:#fffdf5;flex:none;';
+        var info = document.createElement('div');
+        var sourceName = document.createElement('strong');
+        sourceName.style.cssText = 'display:block;font-size:12px;';
+        sourceName.textContent = 'اتحاد نقابات العاملين';
+        var dateEl = document.createElement('time');
+        dateEl.style.cssText = 'display:block;font-size:10.5px;color:var(--muted);margin-top:1px;';
+        (function(ts) {
+          if (!ts) return;
+          var now = Date.now(), diff = Math.floor((now - ts) / 1000);
+          var ago;
+          if (diff < 60) ago = 'الآن';
+          else if (diff < 3600) ago = 'منذ ' + Math.floor(diff/60) + ' د';
+          else if (diff < 86400) ago = 'منذ ' + Math.floor(diff/3600) + ' س';
+          else if (diff < 86400*30) ago = 'منذ ' + Math.floor(diff/86400) + ' يوم';
+          else ago = new Date(ts).toLocaleDateString('en-US', {month:'numeric',day:'numeric',year:'numeric'});
+          dateEl.textContent = ago;
+        }(Number(item.createdAt)));
+        info.appendChild(sourceName);
+        info.appendChild(dateEl);
+        header.appendChild(logo);
+        header.appendChild(info);
+        header.style.cssText = 'display:flex;align-items:center;gap:8px;padding:10px 12px 7px;';
+        article.appendChild(header);
+
+        // النص أولاً
+        var content = document.createElement('div');
+        content.style.cssText = 'padding:0 12px 10px;';
+        if (item.title) {
+          var title = document.createElement('h3');
+          title.style.cssText = 'margin:0 0 4px;font-size:14px;line-height:1.45;position:relative;padding-right:8px;';
+          title.innerHTML = '<span style="position:absolute;right:0;top:3px;bottom:3px;width:2px;border-radius:2px;background:linear-gradient(#e9b400,#ffe58a);"></span>' + item.title;
+          content.appendChild(title);
+        }
+        if (item.body) {
+          var body = document.createElement('p');
+          var LIMIT = 90;
+          var fullText = item.body;
+          var isLong = fullText.length > LIMIT;
+          body.style.cssText = 'margin:0;color:#4f4b40;font-size:13px;line-height:1.7;white-space:pre-wrap;';
+          body.textContent = isLong ? fullText.slice(0, LIMIT) + '...' : fullText;
+          content.appendChild(body);
+          if (isLong) {
+            var moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.textContent = 'عرض المزيد';
+            moreBtn.style.cssText = 'margin-top:4px;padding:0;border:0;background:none;color:#a06b00;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;';
+            var expanded = false;
+            moreBtn.addEventListener('click', function () {
+              expanded = !expanded;
+              body.textContent = expanded ? fullText : fullText.slice(0, LIMIT) + '...';
+              moreBtn.textContent = expanded ? 'عرض أقل' : 'عرض المزيد';
+            });
+            content.appendChild(moreBtn);
+          }
+        }
+        article.appendChild(content);
+
+        // أزرار الإعجاب والتعليق
+        var actionsRow = document.createElement('div');
+        actionsRow.style.cssText = 'display:flex;align-items:center;gap:8px;padding:0 12px 8px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px;';
+
+        var likeBtn = document.createElement('button');
+        likeBtn.type = 'button';
+        likeBtn.dataset.kind = 'like';
+        likeBtn.dataset.newsId = item.id || '';
+        likeBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#374151;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,border-color .15s;';
+        likeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v11H3V10h4zm3 11h7.2a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 17.8 10H13l.7-3.2A2.4 2.4 0 0 0 11.4 4L7 10v11"/></svg><span class="like-count">0</span>';
+
+        var heartBtn = document.createElement('button');
+        heartBtn.type = 'button';
+        heartBtn.dataset.kind = 'heart';
+        heartBtn.dataset.newsId = item.id || '';
+        heartBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#374151;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,border-color .15s;';
+        heartBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span class="heart-count">0</span>';
+
+        var commentBtn = document.createElement('button');
+        commentBtn.type = 'button';
+        commentBtn.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#374151;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;margin-inline-start:auto;transition:background .15s;';
+        commentBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.3 8.3 0 0 1-4-.9L3 21l1.9-5.5a8.3 8.3 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5Z"/></svg><span class="comment-count">0</span>';
+
+        actionsRow.appendChild(likeBtn);
+        actionsRow.appendChild(heartBtn);
+        actionsRow.appendChild(commentBtn);
+        article.appendChild(actionsRow);
+
+        // قسم التعليقات (مخفي افتراضياً)
+        var commentsSection = document.createElement('div');
+        commentsSection.hidden = true;
+        commentsSection.style.cssText = 'border-top:1px solid var(--line);padding:10px 12px;';
+        var commentsList = document.createElement('div');
+        commentsList.style.cssText = 'display:grid;gap:7px;margin-bottom:8px;';
+        var commentForm = document.createElement('form');
+        commentForm.style.cssText = 'display:flex;gap:7px;';
+        var commentInput = document.createElement('input');
+        commentInput.type = 'text';
+        commentInput.placeholder = 'اكتب تعليقك...';
+        commentInput.maxLength = 500;
+        commentInput.required = true;
+        commentInput.style.cssText = 'flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:13px inherit;background:#fafafa;';
+        var commentSubmit = document.createElement('button');
+        commentSubmit.type = 'submit';
+        commentSubmit.textContent = 'نشر';
+        commentSubmit.style.cssText = 'padding:7px 14px;border:0;border-radius:10px;background:#ffc400;color:#1c1a14;font:700 13px inherit;cursor:pointer;';
+        commentForm.appendChild(commentInput);
+        commentForm.appendChild(commentSubmit);
+        commentsSection.appendChild(commentsList);
+        commentsSection.appendChild(commentForm);
+        article.appendChild(commentsSection);
+
+        // ربط الأزرار بالسيرفر
+        var myUid = window.UnionAPI ? window.UnionAPI.uid : '';
+        (function(newsId, lBtn, hBtn, cBtn, cSection, cList, cCountEl, lCountEl, hCountEl) {
+          // جلب الـ reactions والتعليقات
+          function loadReactions() {
+            if (!window.UnionAPI || !window.UnionAPI.getNewsReactions) return;
+            window.UnionAPI.getNewsReactions(newsId).then(function(res) {
+              var r = res.reactions || {};
+              var likes = Array.isArray(r.like) ? r.like : [];
+              var hearts = Array.isArray(r.heart) ? r.heart : [];
+              lCountEl.textContent = likes.length || 0;
+              hCountEl.textContent = hearts.length || 0;
+              // هل أعجبني؟
+              var myLike = likes.indexOf(myUid) !== -1;
+              var myHeart = hearts.indexOf(myUid) !== -1;
+              lBtn.style.background = myLike ? '#fef9c3' : '#fff';
+              lBtn.style.color = myLike ? '#a06b00' : '#374151';
+              lBtn.style.borderColor = myLike ? '#fbbf24' : 'var(--line)';
+              hBtn.style.background = myHeart ? '#fef2f2' : '#fff';
+              hBtn.style.color = myHeart ? '#dc2626' : '#374151';
+              hBtn.style.borderColor = myHeart ? '#fca5a5' : 'var(--line)';
+            }).catch(function() {});
+          }
+          function loadComments() {
+            if (!window.UnionAPI || !window.UnionAPI.getNewsComments) return;
+            window.UnionAPI.getNewsComments(newsId).then(function(res) {
+              var comments = res.comments || [];
+              cCountEl.textContent = comments.length || 0;
+              cList.innerHTML = '';
+              comments.slice(-20).forEach(function(c) {
+                var row = document.createElement('div');
+                row.style.cssText = 'padding:7px 10px;background:#f8f9fa;border-radius:9px;font-size:12px;';
+                row.innerHTML = '<strong style="font-size:12px;color:#374151;">' + (c.name||'مستخدم') + '</strong> <span style="color:#9aa0aa;font-size:10px;">' + (c.createdAt ? timeAgo(c.createdAt) : '') + '</span><p style="margin:3px 0 0;color:#4f4b40;">' + (c.text||'').replace(/</g,'&lt;') + '</p>';
+                cList.appendChild(row);
+              });
+            }).catch(function() {});
+          }
+          loadReactions();
+          // إعجاب / قلب
+          function handleReact(kind) {
+            if (!window.UnionAPI || !window.UnionAPI.reactNews) return;
+            window.UnionAPI.reactNews(newsId, kind).then(function() { loadReactions(); }).catch(function() {});
+          }
+          lBtn.addEventListener('click', function() { handleReact('like'); });
+          hBtn.addEventListener('click', function() { handleReact('heart'); });
+          // فتح/إخفاء التعليقات
+          cBtn.addEventListener('click', function() {
+            cSection.hidden = !cSection.hidden;
+            if (!cSection.hidden) loadComments();
+          });
+          // إرسال تعليق
+          cSection.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var input = cSection.querySelector('input');
+            var text = input.value.trim();
+            if (!text || !window.UnionAPI || !window.UnionAPI.postNewsComment) return;
+            var profile = window.siteUserProfile;
+            var name = profile && profile.name ? profile.name : 'مستخدم';
+            commentSubmit.disabled = true;
+            window.UnionAPI.postNewsComment(newsId, text, name).then(function() {
+              input.value = '';
+              loadComments();
+            }).catch(function() {}).finally(function() { commentSubmit.disabled = false; });
+          });
+        }(item.id || '', likeBtn, heartBtn, commentBtn, commentsSection, commentsList,
+          commentBtn.querySelector('.comment-count'), likeBtn.querySelector('.like-count'), heartBtn.querySelector('.heart-count')));
+
+        // الوسائط أسفل النص — قبل الأزرار
+        if (item.mediaId) {
+          var mediaBox = document.createElement('div');
+          mediaBox.dataset.mediaFor = item.mediaId;
+          mediaBox.hidden = true;
+          article.insertBefore(mediaBox, actionsRow);
+        }
+
+        list.appendChild(article);
+      });
+
+      // تحميل الوسائط وإنشاء المشغل
+      if (allNews.some(function (n) { return n.mediaId; })) {
+        window.SiteContent.listMedia('news').then(function (items) {
+          items.forEach(function (mediaItem) {
+            var box = list.querySelector('[data-media-for="' + mediaItem.id + '"]');
+            if (!box) return;
+            var isVideo = mediaItem.type && mediaItem.type.indexOf('video/') === 0;
+            var src = mediaItem.url || URL.createObjectURL(mediaItem.blob);
+            if (isVideo) {
+              var vid = document.createElement('video');
+              vid.src = src;
+              vid.preload = 'metadata';
+              var player = createVideoPlayer(vid);
+              box.appendChild(player);
+            } else {
+              var img = document.createElement('img');
+              img.src = src;
+              img.alt = mediaItem.title || '';
+              img.style.cssText = 'display:block;width:100%;max-height:300px;object-fit:contain;background:#f3f1ea;border-radius:0 0 14px 14px;cursor:zoom-in;';
+              img.addEventListener('click', function() { if (window._openImageViewer) window._openImageViewer(src); });
+              box.appendChild(img);
+            }
+            box.hidden = false;
+          });
+        }).catch(function () {});
+      }
+    } catch (e) { console.error('Could not render home news.', e); }
+  }
+  renderHomeNews();
+  window.addEventListener('union-local-content-changed', renderHomeNews);
 </script>
 <script src="registration.js"></script>
 <script src="language.js"></script>
 <script src="bottom-nav.js"></script>
+<script>
+/* ===== badge الرسائل الخاصة في الشريط السفلي ===== */
+(function () {
+  var badge = document.getElementById('chat-nav-badge');
+  if (!badge) return;
+  var READ_KEY = 'union-private-read-v2';
+  var POLL_MS = 20000;
+
+  function getReadAt() {
+    try { return Number(localStorage.getItem(READ_KEY)) || 0; } catch (e) { return 0; }
+  }
+
+  function showBadge(count) {
+    if (count <= 0) {
+      badge.style.display = 'none';
+    } else {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.style.display = 'inline-block';
+    }
+  }
+
+  async function pollUnread() {
+    if (!window.UnionAPI || typeof window.UnionAPI.fetchMessages !== 'function') return;
+    var api = window.UnionAPI;
+    var uid = api.uid;
+    if (!uid) return;
+    var chatId = api.pairChatId(uid, 'union');
+    var readAt = getReadAt();
+    var since = Math.max(readAt, Date.now() - 3 * 60 * 60 * 1000);
+    try {
+      var items = await api.fetchMessages(chatId, since);
+      var unread = (items || []).filter(function (m) {
+        return m && !m.deleted && m.uid === 'union' && Number(m.createdAt) > readAt;
+      }).length;
+      showBadge(unread);
+    } catch (e) { /* تخطى */ }
+  }
+
+  // ابدأ بعد ثانيتين لإتاحة تحميل aws-api.js
+  setTimeout(function () {
+    pollUnread();
+    setInterval(pollUnread, POLL_MS);
+  }, 2000);
+}());
+</script>
+<script src="dark-mode.js"></script>
 </body>
 </html>
