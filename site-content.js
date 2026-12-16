@@ -321,7 +321,14 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
   }
 
+  var VISIT_KEY = 'union-last-visit-day';
   function recordVisit() {
+    // سجّل مرة واحدة فقط في اليوم لكل جهاز
+    var today = new Date().toISOString().slice(0, 10); // "2026-12-14"
+    try {
+      if (localStorage.getItem(VISIT_KEY) === today) return; // سُجِّل اليوم مسبقاً
+      localStorage.setItem(VISIT_KEY, today);
+    } catch (e) { /* إذا تعذّر localStorage نكمل بدون تسجيل */ return; }
     var data = load();
     data.visits += 1;
     persistLocal(data);
