@@ -145,10 +145,13 @@
     }
   </style>
   <link rel="stylesheet" href="yellow-header.css">
+  <link rel="stylesheet" href="dark-mode.css">
+  <script>(function(){var t=localStorage.getItem('union-theme')||((window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body>
   <header class="request-header yellow-image-header">
     <strong>اتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق</strong>
+    <button data-theme-toggle type="button" aria-label="تفعيل الوضع الليلي">🌙</button>
     <a class="back-link" href="index.html#home">رجوع</a>
   </header>
   <main>
@@ -1021,5 +1024,6 @@
   </script>
   <script src="registration.js"></script>
   <script src="language.js"></script>
+  <script src="dark-mode.js"></script>
 </body>
 </html>
