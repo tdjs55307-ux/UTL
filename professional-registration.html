@@ -104,16 +104,19 @@
     }
   </style>
   <link rel="stylesheet" href="yellow-header.css">
+  <link rel="stylesheet" href="dark-mode.css">
+  <script>(function(){var t=localStorage.getItem('union-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);})();</script>
 </head>
 <body>
   <header class="registration-header yellow-image-header">
     <strong>استمارة التسجيل المهني لاتحاد نقابات العاملين في النقل والسياحة وخدماتها في العراق</strong>
+    <button data-theme-toggle type="button" style="margin-inline-start:auto;margin-inline-end:8px;">🌙</button>
     <a class="back-link" href="index.html#home">رجوع</a>
   </header>
   <main>
     <section class="registration-card" aria-labelledby="registration-title">
       <h1 id="registration-title">استمارة الرقم المهني</h1>
-      <p class="intro">بعد إعداد Firebase، تُرسل بيانات الاستمارة ومرفقاتها إلى الاتحاد، ولا يطّلع عليها إلا صاحب الطلب والمدير المعتمد.</p>
+      <p class="intro">تُرسل بيانات الاستمارة ومرفقاتها إلى الاتحاد مباشرةً، ولا يطّلع عليها إلا صاحب الطلب والمدير المعتمد.</p>
       <section class="choice-panel" id="applicant-choice" aria-labelledby="choice-title">
         <h2 id="choice-title">اختر نوع التسجيل</h2>
         <div class="choice-actions">
@@ -123,8 +126,8 @@
       </section>
       <form class="form-grid" id="professional-registration-form" novalidate hidden>
         <button class="secondary field-wide" id="change-applicant-type" type="button">العودة لاختيار القسم</button>
-        <label class="field-wide">الاسم الثنائي (الاسم الأول واسم العائلة) (إجباري)
-          <input type="text" name="fullName" autocomplete="name" placeholder="مثال: أحمد محمد" required>
+        <label class="field-wide">الاسم الثلاثي (الاسم الأول والأب والعائلة) (إجباري)
+          <input type="text" name="fullName" autocomplete="name" placeholder="مثال: أحمد محمد علي" required>
         </label>
         <label>رقم الهاتف (إجباري)
           <input type="tel" name="phone" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="07XXXXXXXXX" required>
@@ -472,114 +475,64 @@
       }
 
       function saveRegistrationWithAttachments(registration) {
-        var uploadedAttachments = [];
-        var previousAttachments = [];
-        var nextAttachments = [];
-        var registrationSaved = false;
+        var api = window.UnionAPI;
+        if (!api) return Promise.reject(new Error('خدمة الاتصال غير متاحة. حدّث الصفحة.'));
 
-        return Promise.resolve().then(function () {
-          if (savedRegistrationId) {
-            var data = SiteContent.load();
-            var existing = data.professionalRegistrations.find(function (item) {
-              return item.id === savedRegistrationId;
-            });
-            if (!existing) throw new Error('لم تعد الاستمارة السابقة موجودة. أعد إرسالها كاستمارة جديدة.');
-            previousAttachments = Array.isArray(existing.attachments) ? existing.attachments : [];
-          }
+        var activeSection = sections.find(function (s) {
+          return s.getAttribute('data-applicant-section') === applicantType;
+        });
+        var inputs = Array.prototype.slice.call(activeSection.querySelectorAll('input[type="file"]'));
+        var uploadedKeys = [];
 
-          var activeSection = sections.find(function (section) {
-            return section.getAttribute('data-applicant-section') === applicantType;
-          });
-          var inputs = Array.prototype.slice.call(activeSection.querySelectorAll('input[type="file"]'));
-          return inputs.reduce(function (chain, input) {
-            return chain.then(function () {
-              var previous = previousAttachments.find(function (attachment) {
-                return attachment.fieldName === input.name;
-              });
-              var file = input.files[0];
-              if (!file) {
-                if (input.getAttribute('data-optional') === 'true') return;
-                if (!previous) throw new Error('أرفق الصورة المطلوبة: ' + input.getAttribute('data-attachment-label') + '.');
-                nextAttachments.push(previous);
-                return;
+        // رفع الصور واحدة تلو الأخرى على AWS S3
+        return inputs.reduce(function (chain, input) {
+          return chain.then(function () {
+            var file = input.files && input.files[0];
+            var label = input.getAttribute('data-attachment-label') || input.name;
+            var isOptional = input.getAttribute('data-optional') === 'true';
+            if (!file) {
+              if (!isOptional && input.attachmentRequired) {
+                throw new Error('أرفق الصورة المطلوبة: ' + label + '.');
               }
+              return;
+            }
+            if (file.size > 25 * 1024 * 1024) {
+              throw new Error('حجم الملف "' + label + '" يتجاوز 25 ميغابايت.');
+            }
+            status.textContent = 'جارٍ رفع: ' + label + '...';
+            return api.uploadMedia(file, 'image').then(function (result) {
+              uploadedKeys.push({ fieldName: input.name, label: label, key: result.key });
+            });
+          });
+        }, Promise.resolve()).then(function () {
+          // بناء كائن البيانات الكاملة
+          var rows = registration.rows || [];
+          var data = {};
+          rows.forEach(function (r) { if (r.label !== 'التعهد') data[r.label] = r.value; });
+          data['الاسم'] = registration.title;
+          data['القسم'] = applicantTypeText();
+          data['المرفقات'] = uploadedKeys.map(function (u) { return u.label + ': ' + u.key; }).join('\n');
 
-              return SiteContent.addMedia('professional-registrations', input.getAttribute('data-attachment-label'), file)
-                .then(function (media) {
-                  var attachment = {
-                    id: media.id,
-                    label: input.getAttribute('data-attachment-label'),
-                    fieldName: input.name,
-                    name: media.name,
-                    type: media.type
-                  };
-                  uploadedAttachments.push(attachment);
-                  nextAttachments.push(attachment);
-                });
-            });
-          }, Promise.resolve());
-        }).then(function () {
-          registration.attachments = nextAttachments;
-          return saveRegistration(registration);
-        }).then(function (saved) {
-          registrationSaved = true;
-          savedRegistrationAttachments = saved.attachments;
-          var retainedIds = new Set(saved.attachments.map(function (attachment) { return attachment.id; }));
-          var obsoleteAttachments = previousAttachments.filter(function (attachment) {
-            return !retainedIds.has(attachment.id);
-          });
-          return Promise.all(obsoleteAttachments.map(function (attachment) {
-            return SiteContent.deleteMedia(attachment.id);
-          })).then(function () {
-            return saved;
-          }).catch(function (error) {
-            console.error('Could not remove replaced registration attachments.', error);
-            attachmentCleanupStatus.textContent = 'تم حفظ الاستمارة، لكن تعذر حذف نسخة مرفق سابقة من Storage.';
-            attachmentCleanupStatus.hidden = false;
-            return saved;
-          });
-        }).catch(function (error) {
-          if (registrationSaved) throw error;
-          return Promise.all(uploadedAttachments.map(function (attachment) {
-            return SiteContent.deleteMedia(attachment.id).catch(function (cleanupError) {
-              console.error('Could not clean up an incomplete registration attachment.', cleanupError);
-            });
-          })).then(function () {
-            throw error;
+          registration.attachmentKeys = uploadedKeys;
+          registration.data = data;
+
+          status.textContent = 'جارٍ حجز الرقم المهني...';
+          return api.claimProfessionalNumber().then(function (res) {
+            registration.number = String(res.number || res);
+            status.textContent = 'جارٍ إرسال البيانات...';
+            return api.submitForm('professional-registration', {
+              id: registration.id,
+              title: registration.title,
+              applicantType: registration.applicantType,
+              rows: registration.rows,
+              attachmentKeys: uploadedKeys,
+              number: registration.number,
+              createdAt: registration.createdAt
+            }, registration.title);
+          }).then(function () {
+            return registration;
           });
         });
-      }
-
-      function saveRegistration(registration) {
-        function commit() {
-          var data = SiteContent.load();
-          if (savedRegistrationId) {
-            var existing = data.professionalRegistrations.find(function (item) {
-              return item.id === savedRegistrationId;
-            });
-            if (!existing) throw new Error('لم تعد الاستمارة السابقة موجودة. أعد إرسالها كاستمارة جديدة.');
-            registration.number = existing.number;
-            registration.createdAt = existing.createdAt;
-            data.professionalRegistrations = data.professionalRegistrations.map(function (item) {
-              return item.id === savedRegistrationId ? registration : item;
-            });
-            SiteContent.save(data);
-            return SiteContent.submitPrivate('professionalRegistrations', registration);
-          }
-
-          // الرقم المهني يُحجز عالمياً في الخادم لضمان عدم تكراره بين الأجهزة
-          return SiteContent.claimProfessionalNumber().then(function (statisticalNumber) {
-            registration.number = String(statisticalNumber);
-            data.professionalRegistrations.unshift(registration);
-            SiteContent.save(data);
-            return SiteContent.submitPrivate('professionalRegistrations', registration);
-          });
-        }
-
-        if (navigator.locks && typeof navigator.locks.request === 'function') {
-          return navigator.locks.request('union-professional-registration', commit);
-        }
-        return Promise.resolve().then(commit);
       }
 
       document.querySelectorAll('[data-applicant-choice]').forEach(function (button) {
@@ -608,8 +561,8 @@
         }
         var fullNameInput = activeControl('fullName');
         var nameParts = fullNameInput.value.trim().split(/\s+/).filter(Boolean);
-        if (nameParts.length !== 2) {
-          fullNameInput.setCustomValidity('يرجى كتابة الاسم من جزأين فقط.');
+        if (nameParts.length !== 3) {
+          fullNameInput.setCustomValidity('يرجى كتابة الاسم الثلاثي فقط (الاسم الأول واسم الأب واسم العائلة).');
           fullNameInput.reportValidity();
           return;
         }
@@ -637,11 +590,13 @@
         status.textContent = 'جارٍ حفظ الاستمارة...';
         status.dataset.error = 'false';
         attachmentCleanupStatus.hidden = true;
-        saveRegistrationWithAttachments(createRegistration()).then(function (registration) {
+        var reg = createRegistration();
+        saveRegistrationWithAttachments(reg).then(function (saved) {
+          var registration = saved && saved.data ? saved : reg;
           savedRegistrationId = registration.id;
           submitButton.textContent = 'حفظ التعديلات';
           previewList.textContent = '';
-          statisticalNumber.textContent = registration.number;
+          statisticalNumber.textContent = registration.number || '';
           addReceiptRows();
           form.querySelectorAll('input[type="file"]').forEach(function (input) {
             input.value = '';
@@ -654,7 +609,7 @@
         }).catch(function (error) {
           status.textContent = error && error.message ? error.message : 'تعذر إرسال الاستمارة إلى الاتحاد.';
           status.dataset.error = 'true';
-          console.error('Could not save professional registration locally.', error);
+          console.error('Could not save professional registration.', error);
         }).then(function () {
           submitButton.disabled = false;
         });
@@ -733,5 +688,6 @@
     }());
   </script>
   <script src="language.js"></script>
+  <script src="dark-mode.js"></script>
 </body>
 </html>
