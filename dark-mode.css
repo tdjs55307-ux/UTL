@@ -1,0 +1,580 @@
+/* ===== Dark Mode — dark-mode.css ===== */
+
+/* تطبيق فوري بدون وميض */
+html { transition: background .25s ease, color .25s ease; }
+
+/* ===== المتغيرات الأساسية ===== */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --fg: #e8e6df;
+  --muted: #9a9589;
+  --line: #2a2d3a;
+  --bar: #d4a017;
+  --bar-ink: #f5e6b0;
+  --gold: #d4a017;
+  --ink: #e8e6df;
+  --nav-muted: #6b6860;
+}
+
+/* ===== خلفية الصفحة ===== */
+[data-theme="dark"] body {
+  background: #0f1117 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] html {
+  background: #0f1117;
+}
+
+/* ===== نصوص عامة ===== */
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6 { color: #e8e6df !important; }
+[data-theme="dark"] p { color: #c8c5be !important; }
+[data-theme="dark"] li { color: #c8c5be !important; }
+[data-theme="dark"] a:not(.bar-action):not(.btn):not(.bottom-nav__item):not([class*="nav"]) {
+  color: #d4a017;
+}
+[data-theme="dark"] strong { color: #e8e6df; }
+
+/* ===== الهيدر الذهبي (bar + yellow-image-header) ===== */
+[data-theme="dark"] .bar,
+[data-theme="dark"] header.bar {
+  background: linear-gradient(110deg, #1a1200 0%, #251c00 48%, #1a1200 100%) !important;
+  color: #d4a017 !important;
+  border-bottom: 1px solid #2a2d3a !important;
+}
+[data-theme="dark"] .bar * { color: #d4a017 !important; }
+[data-theme="dark"] .bar .brand-name,
+[data-theme="dark"] .bar .brand-copy { color: #d4a017 !important; }
+[data-theme="dark"] .bar-action {
+  background: rgba(212,160,23,.18) !important;
+  color: #d4a017 !important;
+  border-color: rgba(212,160,23,.3) !important;
+}
+[data-theme="dark"] .burger span {
+  background: #d4a017 !important;
+}
+
+/* yellow-image-header (news, archive, etc) */
+[data-theme="dark"] .yellow-image-header,
+[data-theme="dark"] .news-header {
+  background: linear-gradient(110deg, #1a1200 0%, #251c00 48%, #1a1200 100%) !important;
+  color: #d4a017 !important;
+  box-shadow: 0 3px 12px rgba(0,0,0,.4) !important;
+}
+[data-theme="dark"] .yellow-image-header *,
+[data-theme="dark"] .news-header * { color: #d4a017 !important; }
+
+/* ===== شريط الأخبار المتحرك ===== */
+[data-theme="dark"] .breaking-news-bar {
+  background: linear-gradient(90deg, rgba(5,3,0,.98), rgba(25,10,10,.95), rgba(5,3,0,.98)) !important;
+  border-top-color: rgba(212,160,23,.6) !important;
+}
+[data-theme="dark"] .breaking-news-item { color: #e8e6df !important; }
+[data-theme="dark"] .breaking-news-label {
+  background: linear-gradient(135deg, #0f0a00 0%, #3d2800 48%, #0f0a00 100%) !important;
+  color: #d4a017 !important;
+  border-inline-end-color: rgba(212,160,23,.6) !important;
+}
+
+/* ===== الشريط السفلي ===== */
+[data-theme="dark"] .bottom-nav::before {
+  background: #1a1d27 !important;
+  filter: drop-shadow(0 10px 22px rgba(0,0,0,.5)) !important;
+}
+[data-theme="dark"] .bottom-nav a,
+[data-theme="dark"] .bottom-nav__item {
+  color: #6b6860 !important;
+}
+[data-theme="dark"] .bottom-nav .is-selected,
+[data-theme="dark"] .bottom-nav [aria-current="page"] {
+  color: #d4a017 !important;
+}
+[data-theme="dark"] .bottom-nav .is-selected::after,
+[data-theme="dark"] .bottom-nav [aria-current="page"]::after {
+  background: #d4a017 !important;
+}
+[data-theme="dark"] .union-eye-nav {
+  border-color: #d4a017 !important;
+  box-shadow: 0 6px 16px rgba(212,160,23,.25) !important;
+}
+
+/* ===== الكروت والسطوح ===== */
+[data-theme="dark"] .card,
+[data-theme="dark"] .detail-card,
+[data-theme="dark"] .request-card,
+[data-theme="dark"] .form-card,
+[data-theme="dark"] .step-card,
+[data-theme="dark"] .archive-item,
+[data-theme="dark"] .achievement-item,
+[data-theme="dark"] .archive-card,
+[data-theme="dark"] .request-section,
+[data-theme="dark"] .hero,
+[data-theme="dark"] .stat,
+[data-theme="dark"] .tile,
+[data-theme="dark"] .uta-about-panel,
+[data-theme="dark"] .uta-about-backdrop .uta-about-panel {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+
+/* بطاقات الأخبار */
+[data-theme="dark"] article,
+[data-theme="dark"] .home-news-card {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .home-news-card-title { color: #e8e6df !important; }
+[data-theme="dark"] .home-news-card-body-text { color: #9a9589 !important; }
+
+/* كروت الأرشيف والإنجازات */
+[data-theme="dark"] .media-grid-item,
+[data-theme="dark"] .media-item,
+[data-theme="dark"] .archive-grid > *,
+[data-theme="dark"] .achievement-grid > * {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+}
+
+/* ===== الحقول والمدخلات ===== */
+[data-theme="dark"] input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background: #12141c !important;
+  color: #e8e6df !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #6b6860 !important;
+}
+[data-theme="dark"] label { color: #c8c5be !important; }
+
+/* ===== الدردشة ===== */
+[data-theme="dark"] .topbar {
+  background: rgba(26,29,39,.98) !important;
+  border-bottom-color: #2a2d3a !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,.4) !important;
+}
+[data-theme="dark"] .topbar * { color: #e8e6df; }
+[data-theme="dark"] .tabs {
+  background: rgba(26,29,39,.98) !important;
+  border-bottom-color: #2a2d3a !important;
+}
+[data-theme="dark"] .tab { color: #9a9589 !important; }
+[data-theme="dark"] .tab:hover { background: #12141c !important; color: #e8e6df !important; }
+[data-theme="dark"] .tab.is-active {
+  color: #d4a017 !important;
+  background: #1a1d27 !important;
+  border-bottom-color: #d4a017 !important;
+}
+[data-theme="dark"] .chat-bg { background: #0f1117 !important; }
+[data-theme="dark"] .conversation { background: transparent !important; }
+[data-theme="dark"] .chat-bg::before { opacity: .02 !important; }
+[data-theme="dark"] .message {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] .message p { color: #e8e6df !important; }
+[data-theme="dark"] .message.mine {
+  background: #1e2d45 !important;
+  border-color: #2a3a52 !important;
+}
+[data-theme="dark"] .message.mine p { color: #e8e6df !important; }
+[data-theme="dark"] .message.mine .meta { color: #9a9589 !important; }
+[data-theme="dark"] .sender-name { color: #d4a017 !important; }
+[data-theme="dark"] .sender-details { color: #9a9589 !important; }
+[data-theme="dark"] .day-sep {
+  background: rgba(26,29,39,.9) !important;
+  border-color: #2a2d3a !important;
+  color: #6b6860 !important;
+}
+[data-theme="dark"] .composer {
+  background: rgba(26,29,39,.97) !important;
+  border-top-color: #2a2d3a !important;
+  box-shadow: 0 -4px 16px rgba(0,0,0,.3) !important;
+}
+[data-theme="dark"] .input-wrap {
+  background: #12141c !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] #message-text {
+  color: #e8e6df !important;
+  background: transparent !important;
+}
+[data-theme="dark"] .round-btn {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #9a9589 !important;
+}
+[data-theme="dark"] #send-btn { background: #1e2d45 !important; color: #e8e6df !important; }
+[data-theme="dark"] #record-voice { background: #d4a017 !important; color: #0f1117 !important; }
+[data-theme="dark"] .inbox { background: #0f1117 !important; }
+[data-theme="dark"] .inbox-thread {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .reply-bar {
+  background: #1a1d27 !important;
+  border-right-color: #d4a017 !important;
+}
+[data-theme="dark"] .reply-bar-name { color: #e8e6df !important; }
+[data-theme="dark"] .reply-bar-preview { color: #9a9589 !important; }
+[data-theme="dark"] .image-preview-bar {
+  background: #1a1d27 !important;
+  border-top-color: #2a2d3a !important;
+}
+[data-theme="dark"] .delete-dialog-backdrop { backdrop-filter: blur(5px); }
+[data-theme="dark"] .delete-dialog {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] .delete-dialog h3 { color: #e8e6df !important; }
+[data-theme="dark"] .delete-dialog p { color: #9a9589 !important; }
+[data-theme="dark"] .online-badge {
+  background: #12141c !important;
+  border-color: #2a2d3a !important;
+  color: #9a9589 !important;
+}
+[data-theme="dark"] .name-btn {
+  border-color: #2a2d3a !important;
+  background: #1a1d27 !important;
+}
+[data-theme="dark"] .back-link:hover { background: #1a1d27 !important; }
+[data-theme="dark"] .error-notice {
+  background: #2a1a1a !important;
+  border-color: #5a2a2a !important;
+  color: #f87171 !important;
+}
+
+/* ===== الدراور / القائمة الجانبية ===== */
+[data-theme="dark"] .drawer {
+  background: #1a1d27 !important;
+  color: #e8e6df !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] .drawer-head {
+  background: linear-gradient(110deg, #1a1200, #251c00) !important;
+  border-bottom-color: #2a2d3a !important;
+}
+[data-theme="dark"] .drawer a,
+[data-theme="dark"] .drawer button { color: #e8e6df !important; }
+[data-theme="dark"] .drawer a:hover,
+[data-theme="dark"] .drawer button:hover { background: #12141c !important; }
+[data-theme="dark"] .drawer hr { border-color: #2a2d3a !important; }
+[data-theme="dark"] .drawer-backdrop { background: rgba(0,0,0,.7) !important; }
+
+/* ===== النوافذ المنبثقة ===== */
+[data-theme="dark"] .uta-about-backdrop,
+[data-theme="dark"] .reaction-people-backdrop,
+[data-theme="dark"] .site-register-notice { background: rgba(0,0,0,.7) !important; }
+[data-theme="dark"] .uta-about-header {
+  background: #12141c !important;
+  border-bottom-color: #2a2d3a !important;
+}
+[data-theme="dark"] .uta-about-title { color: #d4a017 !important; }
+[data-theme="dark"] .uta-about-close {
+  background: #1a1d27 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .uta-about-body { color: #c8c5be !important; }
+[data-theme="dark"] .uta-about-list li { color: #c8c5be !important; }
+[data-theme="dark"] .reaction-people {
+  background: #1a1d27 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .reaction-people-head { border-bottom-color: #2a2d3a !important; }
+[data-theme="dark"] .reaction-people li { border-bottom-color: #12141c !important; }
+
+/* ===== FAQ / details ===== */
+[data-theme="dark"] details {
+  background: #1a1d27;
+  border-color: #2a2d3a;
+  color: #c8c5be;
+}
+[data-theme="dark"] summary { color: #e8e6df !important; }
+[data-theme="dark"] summary:hover { background: #12141c !important; }
+
+/* ===== قسم about / services / faq / union-info / contact ===== */
+[data-theme="dark"] #about,
+[data-theme="dark"] #services,
+[data-theme="dark"] #faq,
+[data-theme="dark"] #union-info,
+[data-theme="dark"] #contact {
+  background: transparent;
+  color: #e8e6df;
+}
+[data-theme="dark"] .services li { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .contact-row { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .contact-number { color: #e8e6df !important; }
+[data-theme="dark"] .whatsapp-link {
+  background: #1a3a1a !important;
+  color: #4ade80 !important;
+}
+
+/* ===== الفوتر ===== */
+[data-theme="dark"] footer {
+  background: #0f1117 !important;
+  border-top-color: #2a2d3a !important;
+  color: #6b6860 !important;
+}
+
+/* ===== الاستمارات (request.html, professional-registration.html) ===== */
+[data-theme="dark"] .form-section,
+[data-theme="dark"] .form-wrap,
+[data-theme="dark"] .registration-form,
+[data-theme="dark"] .request-form-wrap {
+  background: #0f1117 !important;
+}
+[data-theme="dark"] fieldset {
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] .form-group label { color: #c8c5be !important; }
+[data-theme="dark"] .input-group { background: #12141c !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .submit-btn {
+  background: #d4a017 !important;
+  color: #0f1117 !important;
+}
+[data-theme="dark"] .btn-secondary { background: #1a1d27 !important; color: #e8e6df !important; }
+[data-theme="dark"] .step-indicator { background: #1a1d27 !important; }
+[data-theme="dark"] .step-item.active { color: #d4a017 !important; }
+[data-theme="dark"] .step-item.done { color: #4ade80 !important; }
+[data-theme="dark"] .step-item { color: #6b6860 !important; }
+[data-theme="dark"] .success-card,
+[data-theme="dark"] .info-box { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+
+/* ===== الأرشيف والإنجازات ===== */
+[data-theme="dark"] .archive-header,
+[data-theme="dark"] .achievements-header {
+  background: linear-gradient(110deg, #1a1200, #251c00) !important;
+  color: #d4a017 !important;
+}
+[data-theme="dark"] .media-player-wrap { background: #12141c !important; }
+[data-theme="dark"] .media-title { color: #e8e6df !important; }
+[data-theme="dark"] .media-desc { color: #9a9589 !important; }
+[data-theme="dark"] video { background: #000 !important; }
+
+/* ===== Tutorial ===== */
+[data-theme="dark"] .tutorial-header { background: linear-gradient(110deg, #1a1200, #251c00) !important; }
+[data-theme="dark"] .lesson-card { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .lesson-title { color: #d4a017 !important; }
+[data-theme="dark"] .lesson-body { color: #c8c5be !important; }
+
+/* ===== union-eye ===== */
+[data-theme="dark"] .union-eye-section { background: #0f1117 !important; }
+[data-theme="dark"] .union-eye-content { background: #0f1117 !important; }
+[data-theme="dark"] .eye-report-card { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .eye-report-title { color: #e8e6df !important; }
+
+/* ===== إعلان منبثق ===== */
+[data-theme="dark"] .announcement-card,
+[data-theme="dark"] .popup-card {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+
+/* ===== profile / registration drawer ===== */
+[data-theme="dark"] .site-profile-layer { background: #0f1117 !important; color: #e8e6df !important; }
+[data-theme="dark"] .site-profile-panel { background: #0f1117 !important; }
+[data-theme="dark"] .site-profile-head { background: linear-gradient(110deg, #1a1200, #251c00) !important; }
+[data-theme="dark"] .site-profile-content { color: #e8e6df !important; }
+[data-theme="dark"] .site-profile-detail { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .site-profile-detail strong { color: #9a9589 !important; }
+[data-theme="dark"] .site-register-card { background: #1a1d27 !important; color: #e8e6df !important; }
+[data-theme="dark"] .site-profile-secondary { background: #1a1d27 !important; color: #e8e6df !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .site-profile-primary { background: #d4a017 !important; color: #0f1117 !important; }
+
+/* ===== الإشعارات ===== */
+[data-theme="dark"] .notification-card { background: #1a1d27 !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] .notification-item { background: #12141c !important; border-color: #2a2d3a !important; color: #e8e6df !important; }
+[data-theme="dark"] .notification-item.is-unread { background: #1a2435 !important; border-color: rgba(212,160,23,.35) !important; }
+
+/* ===== شريط التقدم (video player) ===== */
+[data-theme="dark"] .reply-quote { background: rgba(255,255,255,.08) !important; }
+
+/* ===== زر التبديل ===== */
+[data-theme-toggle] {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0,0,0,.18);
+  cursor: pointer;
+  flex: none;
+  font-size: 17px;
+  line-height: 1;
+  transition: background .2s ease, transform .2s ease;
+  vertical-align: middle;
+}
+[data-theme-toggle]:hover { transform: scale(1.1); }
+[data-theme="dark"] [data-theme-toggle] { background: rgba(255,255,255,.12); }
+
+/* scrollbar */
+[data-theme="dark"] { scrollbar-color: #2a2d3a #0f1117; }
+[data-theme="dark"] *::-webkit-scrollbar-track { background: #0f1117; }
+[data-theme="dark"] *::-webkit-scrollbar-thumb { background: #2a2d3a; border-radius: 4px; }
+
+/* ===== استمارة التسجيل المهني ===== */
+[data-theme="dark"] body {
+  background: #0f1117 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] main {
+  background: #0f1117 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .registration-card { color: #e8e6df !important; }
+[data-theme="dark"] .choice-panel {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .applicant-fields {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .receipt-number {
+  background: #2a2000 !important;
+  border-color: #d4a017 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .receipt-number span { color: #9a9589 !important; }
+[data-theme="dark"] .receipt-number strong { color: #d4a017 !important; }
+[data-theme="dark"] .preview {
+  border-top-color: #d4a017 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] .preview-row { border-bottom-color: #2a2d3a !important; }
+[data-theme="dark"] .preview-row dt { color: #9a9589 !important; }
+[data-theme="dark"] .preview-row dd { color: #e8e6df !important; }
+[data-theme="dark"] .secondary {
+  background: #1a1d27 !important;
+  color: #e8e6df !important;
+  border: 1px solid #2a2d3a !important;
+}
+[data-theme="dark"] .attachment-field { border-bottom-color: #2a2d3a !important; }
+[data-theme="dark"] .receipt-brand strong { color: #e8e6df !important; }
+[data-theme="dark"] .back-link { background: #d4a017 !important; color: #0f1117 !important; border-color: #d4a017 !important; }
+
+/* ===== تعميم النصوص في الوضع الليلي ===== */
+/* كل النصوص */
+[data-theme="dark"],
+[data-theme="dark"] * {
+  border-color: #2a2d3a;
+}
+/* عناوين رئيسية */
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6 {
+  color: #e8e6df !important;
+}
+/* فقرات */
+[data-theme="dark"] p:not([class*="status"]):not([class*="error"]) {
+  color: #c8c5be !important;
+}
+/* قوائم */
+[data-theme="dark"] li { color: #c8c5be !important; }
+[data-theme="dark"] ul, [data-theme="dark"] ol { color: #c8c5be !important; }
+/* النصوص المميزة */
+[data-theme="dark"] strong { color: #e8e6df !important; }
+[data-theme="dark"] em { color: #c8c5be !important; }
+[data-theme="dark"] span:not([class*="badge"]):not([class*="btn"]):not([class*="tag"]):not([data-theme-toggle]) {
+  color: inherit;
+}
+/* الجداول */
+[data-theme="dark"] table { color: #e8e6df !important; }
+[data-theme="dark"] th { background: #1a1d27 !important; color: #e8e6df !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] td { color: #c8c5be !important; border-color: #2a2d3a !important; }
+[data-theme="dark"] tr:nth-child(even) { background: #12141c !important; }
+/* كروت عامة بيضاء */
+[data-theme="dark"] [style*="background:#fff"],
+[data-theme="dark"] [style*="background: #fff"],
+[data-theme="dark"] [style*="background:white"],
+[data-theme="dark"] [style*="background: white"] {
+  background: #1a1d27 !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] [style*="background:#f"],
+[data-theme="dark"] [style*="background: #f"] {
+  background: #12141c !important;
+}
+/* الـ inline styles للنصوص */
+[data-theme="dark"] [style*="color:#1"] { color: #e8e6df !important; }
+[data-theme="dark"] [style*="color:#4"] { color: #c8c5be !important; }
+[data-theme="dark"] [style*="color:#5"] { color: #9a9589 !important; }
+[data-theme="dark"] [style*="color:#6"] { color: #9a9589 !important; }
+[data-theme="dark"] [style*="color:#7"] { color: #9a9589 !important; }
+[data-theme="dark"] [style*="color:#9"] { color: #6b6860 !important; }
+/* نصوص الاستمارات */
+[data-theme="dark"] .kicker { color: #9a9589 !important; }
+[data-theme="dark"] .intro { color: #9a9589 !important; }
+[data-theme="dark"] .privacy-note { color: #9a9589 !important; }
+[data-theme="dark"] .attachment-hint { color: #9a9589 !important; }
+/* الفواصل */
+[data-theme="dark"] hr { border-color: #2a2d3a !important; }
+/* الكروت العامة ذات الخلفية الفاتحة */
+[data-theme="dark"] [class*="card"]:not([class*="admin"]) {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #e8e6df !important;
+}
+[data-theme="dark"] [class*="panel"]:not([class*="admin"]):not([class*="admin-panel"]) {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] [class*="box"]:not([class*="admin"]) {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+}
+[data-theme="dark"] [class*="wrap"]:not([class*="admin"]):not([class*="input"]) {
+  color: #e8e6df !important;
+}
+/* الـ section الداكنة في index */
+[data-theme="dark"] .hero { background: #12141c !important; }
+[data-theme="dark"] .hero h1 { color: #e8e6df !important; }
+[data-theme="dark"] .hero h1 span { color: #d4a017 !important; }
+[data-theme="dark"] .home-gallery { background: transparent !important; }
+[data-theme="dark"] .home-gallery-card { background: #1a1d27 !important; }
+[data-theme="dark"] #about,
+[data-theme="dark"] #services,
+[data-theme="dark"] #faq,
+[data-theme="dark"] #union-info,
+[data-theme="dark"] #home-news { background: transparent !important; }
+/* الـ faq-group */
+[data-theme="dark"] .faq-group { background: transparent !important; }
+[data-theme="dark"] .faq-group h3 { color: #d4a017 !important; }
+/* الـ services */
+[data-theme="dark"] .services h3 { color: #d4a017 !important; }
+/* نصوص التعليقات في المنشورات */
+[data-theme="dark"] .comment-list > div { background: #12141c !important; }
+[data-theme="dark"] .comment-list > div strong { color: #e8e6df !important; }
+[data-theme="dark"] .comment-list > div p { color: #c8c5be !important; }
+/* أزرار التفاعل في المنشورات */
+[data-theme="dark"] .actionsRow button,
+[data-theme="dark"] [style*="border-radius:999px"][style*="border:1px"] {
+  background: #1a1d27 !important;
+  border-color: #2a2d3a !important;
+  color: #c8c5be !important;
+}
+/* عنوان قسم الأخبار */
+[data-theme="dark"] #home-news h2 { color: #e8e6df !important; }
+[data-theme="dark"] #home-news a[href="news.html"] { color: #d4a017 !important; }
+/* الوقت في المنشورات */
+[data-theme="dark"] time { color: #6b6860 !important; }
